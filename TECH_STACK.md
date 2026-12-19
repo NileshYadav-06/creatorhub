@@ -56,11 +56,11 @@ Local folder `backend/storage`, behind a small adapter (`save`, `read`, `remove`
 
 | Type | Formats | Limit (changeable in `.env`) |
 |---|---|---|
-| Image | JPEG, PNG, WebP | 8 MB each, 4 per post |
-| Video | MP4, WebM | 60 MB, 1 per post |
+| Image | JPEG, PNG, WebP | 8 MB each, 4 per post (`MAX_POST_IMAGE_MB`) |
+| Video | MP4, WebM | 60 MB, 1 per post (`MAX_VIDEO_MB`, also `proxyClientMaxBodySize` in `next.config.mjs` and `MAX_VIDEO_MB` in `frontend/src/lib/media.js`) |
 | Avatar, cover | JPEG, PNG, WebP | 4 MB |
 
-SVG is refused because it can contain scripts. Without ffmpeg the server can check the container of a video but not its codec, so an unusual MP4 may upload and still not play. H.264 MP4 works everywhere.
+SVG is refused because it can contain scripts. Without ffmpeg the server can check the container of a video but not its codec, so an unusual MP4 may upload and still not play. To reduce that, the form first checks that the browser of the author can play the video. H.264 MP4 works everywhere. QuickTime (`.mov`) is refused, because not every browser plays it.
 
 ## 7. Testing
 

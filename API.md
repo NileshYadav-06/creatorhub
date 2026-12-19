@@ -70,7 +70,7 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 | GET | `/users/:username/following` | public | 3 | List |
 | PUT / DELETE | `/users/:username/block` | user | 3 | Block / unblock → 204 |
 | GET | `/users/me/blocks` | user | 3 | List |
-| GET | `/users/:username/posts` | public | 5 | List |
+| GET | `/users/:username/posts` | public | 5 | List, newest first, only posts the viewer may see |
 | GET | `/users/:username/communities` | public | 4 | List, last joined first. Others see only public ones that are not archived |
 
 ### Communities
@@ -89,19 +89,19 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 | GET | `/communities/:slug/requests` | moderator | 4 | Open requests |
 | POST | `/communities/:slug/requests/:username` | moderator | 4 | `decision: approve\|reject` → 204 |
 | PATCH | `/communities/:slug/members/:username` | owner | 4 | `role: member\|moderator` → 204 |
-| GET | `/communities/:slug/posts` | public, private: member | 6 | `?sort=latest\|popular` |
+| GET | `/communities/:slug/posts` | public, private: member | 5 | List, newest first. Phase 6 adds `?sort=latest\|popular` |
 
 ### Media and posts
 
 | Method | Path | Access | Phase | Purpose |
 |---|---|---|---|---|
-| POST | `/media` | user | 3 | Multipart: `file`, `purpose` (`avatar`, `cover`) → 201 `{ id, mimeType, sizeBytes }`. 60 uploads in 15 minutes |
+| POST | `/media` | user | 3 | Multipart: `file`, `purpose` (`avatar`, `cover`, `post`) → 201 `{ id, kind, mimeType, sizeBytes }`. 60 uploads in 15 minutes. Limits: `TECH_STACK.md` §6 |
 | GET | `/media/:id` | like its post or profile | 3 | The file, supports ranges |
-| DELETE | `/media/:id` | owner | 5 | Only while unused |
-| POST | `/posts` | user | 5 | `text, communitySlug?, media: [{ id, altText }], tags` |
+| DELETE | `/media/:id` | owner | 5 | Only while unused → 204 |
+| POST | `/posts` | user, in a community: member | 5 | `text, communitySlug?, media: [{ id, altText, width, height }], tags` → 201. Text can be empty with media. 30 in 15 minutes |
 | GET | `/posts/:id` | by visibility | 5 | Post |
-| PATCH | `/posts/:id` | author | 5 | `text, tags, altTexts` |
-| DELETE | `/posts/:id` | author | 5 | → 204 |
+| PATCH | `/posts/:id` | author | 5 | `text, tags, media: [{ id, altText }]`, all optional. In a community only while being a member |
+| DELETE | `/posts/:id` | author | 5 | → 204. Always possible, also after leaving the community |
 
 ### Feeds and interactions
 

@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
+import { startMediaCleanup } from './jobs/mediaCleanup.js';
 import { connectDatabase, disconnectDatabase } from './lib/database.js';
 import { startSockets } from './sockets/index.js';
 
@@ -14,6 +15,7 @@ try {
 
 const server = createServer(createApp());
 const io = startSockets(server);
+const stopMediaCleanup = startMediaCleanup();
 
 server.on('error', (err) => {
   console.error(`The API could not start: ${err.message}`);
@@ -27,6 +29,7 @@ server.listen(env.port, () => {
 async function stop() {
   // Don't wait forever for a connection that never ends
   setTimeout(() => process.exit(1), 5000).unref();
+  stopMediaCleanup();
   await io.close(); // also closes the HTTP server
   await disconnectDatabase();
   process.exit(0);

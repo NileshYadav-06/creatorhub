@@ -120,14 +120,14 @@ Every collection has `_id`. `createdAt` / `updatedAt` are set by Mongoose in UTC
 
 | Collection | Main fields | Indexes |
 |---|---|---|
-| `users` | email, passwordHash, username, displayName, bio, website, avatarId, coverId, role (`user`, `admin`), status (`active`, `deactivated`, `suspended`, `deleted`), followerCount, followingCount, postCount | **U** email · **U** username · displayNameLower |
+| `users` | email, passwordHash, username, displayName, bio, website, avatarId, coverId, role (`user`, `admin`), status (`active`, `deactivated`, `suspended`, `deleted`), followerCount, followingCount | **U** email · **U** username · displayNameLower |
 | `sessions` ⁺ | tokenHash, userId, expiresAt, userAgent (P1: lastUsedAt) | **U** tokenHash · userId · expiresAt (TTL: MongoDB deletes expired ones) |
 | `follows` | followerId, followingId | **U** (followerId, followingId) · (followerId, _id) · (followingId, _id) |
 | `blocks` | blockerId, blockedId | **U** (blockerId, blockedId) · (blockerId, _id) · blockedId |
-| `communities` | name, slug, description, category, hue, visibility (`public`, `private`), rules[≤15], ownerId, avatarId, coverId, memberCount, status (`active`, `archived`), later postCount | **U** slug · ownerId · (status, memberCount, _id) · (status, _id) |
+| `communities` | name, slug, description, category, hue, visibility (`public`, `private`), rules[≤15], ownerId, avatarId, coverId, memberCount, postCount, status (`active`, `archived`) | **U** slug · ownerId · (status, memberCount, _id) · (status, _id) |
 | `communityMembers` | communityId, userId, role (`member`, `moderator`, `owner`), status (`pending`, `active`, `banned`), later mutedUntil | **U** (communityId, userId) · (userId, status, _id) · (communityId, status, _id) |
-| `posts` | authorId, communityId?, type (`text`, `image`, `video`), text, tags[≤5], mediaIds[≤4], visibility (`public`, `community`), status (`publishing`, `published`, `failed`, `removed`, `deleted`), likeCount, commentCount, hotScore, editedAt | (communityId, status, _id) · (authorId, status, _id) · (visibility, status, _id) · (visibility, status, hotScore, _id) · text(text, tags) |
-| `media` ⁺ | ownerId, mimeType, sizeBytes, storageKey, purpose (`avatar`, `cover`, later `post`), communityId?, status (`temporary`, `attached`), later altText and postId | **U** storageKey · ownerId · (status, updatedAt) · later postId |
+| `posts` | authorId, communityId?, type (`text`, `image`, `video`), text, tags[≤5], media[≤4] { _id, kind, altText, width, height }, visibility (`public`, `community`), status (`published`, `removed`, `deleted`), editedAt, later likeCount, commentCount, hotScore | (communityId, status, _id) · (authorId, status, _id) · later (visibility, status, _id) · (visibility, status, hotScore, _id) · text(text, tags) |
+| `media` ⁺ | ownerId, kind (`image`, `video`), mimeType, sizeBytes, storageKey, purpose (`avatar`, `cover`, `post`), communityId?, postId?, status (`temporary`, `attached`, `deleting`) | **U** storageKey · ownerId · postId · (status, updatedAt) |
 | `comments` | postId, authorId, parentId?, text, replyCount, status | (postId, parentId, _id) · authorId |
 | `likes` | userId, postId | **U** (userId, postId) · postId |
 | `bookmarks` | userId, postId | **U** (userId, postId) · (userId, _id) · postId |
@@ -150,17 +150,19 @@ Every collection has `_id`. `createdAt` / `updatedAt` are set by Mongoose in UTC
 - The database is the judge: we insert and handle error 11000 (duplicate key) instead of checking first. Two requests at the same time would both pass a check.
 - **Follow and block at the same moment:** both transactions change both user records. MongoDB lets only one of them win and runs the other again, so a follow can never survive a block.
 - **Joining while the owner changes the community:** joining always writes to the community, too. So if it becomes private, public or archived at the same moment, MongoDB notices the conflict, and nobody ends up with a wrong membership.
+- **Writing while a community becomes private:** a new post always writes to its community, too (`postCount`). So MongoDB notices if the owner changes the community at the same moment, and a post for members can never become public by accident.
+- There is no number of posts on profiles. It would also count posts in private communities and tell others that they exist.
 - `directKey` is the two user IDs sorted and joined. It prevents two chats between the same two people.
 
 ### Deleting
 
 | What | What happens |
 |---|---|
-| Post | Text and media are removed, status `deleted`. Likes and bookmarks are deleted. The link shows "This post was deleted" |
+| Post | Text, tags and files are removed, status `deleted`. Only an empty record stays for its comments and reports. Likes and bookmarks are deleted. The link shows "This post isn't available", the same as for a private post |
 | Comment with replies | Stays as "Comment deleted", so the replies keep their place |
 | Comment without replies | Deleted |
 | Removed by a moderator | Status `removed`. Hidden, but can be restored |
-| Community | Archived: read-only and hidden from discovery. The owner can delete it for good after typing its name |
+| Community | Archived: read-only and hidden from discovery. The owner can delete it for good after typing its name, with all its posts and files |
 | Account | Owner of a community must hand it over or archive it first. Posts and media are deleted, profile data is erased, messages stay in the other person's chat as "Deleted user" |
 
 ## 6. Login and sessions
@@ -188,11 +190,13 @@ Lives in `policies/`. Everything else asks these functions.
 
 All must be true:
 1. Status is `published`, and the author is not suspended, deactivated or deleted.
-2. No block between viewer and author, in either direction.
+2. No block between viewer and author, in either direction. Exception: moderators see all posts in their community. Otherwise people could hide from them by blocking them.
 3. It has no community, or the community is public, or the viewer is an active member.
 4. The viewer is not banned from the community.
 
-There is one function for a single post (`canViewPost`) and one that builds the same rule as a database filter for lists (`visiblePostsFilter`). Tests compare both, so they can't drift apart.
+Authors always see their own posts, also after leaving a private community. So they can still delete them. (Comments of others on such a post need their own check in Phase 6.)
+
+The rule exists only once, as a database filter (`visiblePostsFilter` in `policies/posts.js`). Lists, single posts and the files of posts all use it, through `services/postVisibility.service.js`. Two versions, one for lists and one for single posts, could drift apart. The status of the author is checked when the authors are loaded, so a page can have fewer posts than asked for.
 
 `posts.visibility` is copied from the community for a fast index. Changing a community from public to private updates its posts in the same operation.
 
@@ -285,10 +289,10 @@ sequenceDiagram
 1. The browser uploads the file (`POST /media`) and sees progress.
 2. Multer writes it to `storage/temp` with a hard size limit. The server reads the first bytes to find the real type; name and MIME type can be faked.
 3. It moves to `storage/media/<random uuid>` and gets a `media` record with status `temporary`.
-4. Publishing attaches it: the server checks that it belongs to the user and is unused, then saves post and media in one transaction. So a failed upload can never create a broken post.
-5. Avatars and covers work the same way. A replaced picture is deleted after the transaction, because files can't be part of one. If deleting fails, its record stays `temporary`.
-6. The browser makes avatars and covers smaller before the upload. That also removes hidden data such as the place where a photo was taken. The server can't enforce this without an image library, so someone who uses the API directly can still upload their own original.
-7. A cleanup job runs every hour and deletes `temporary` files older than 24 hours.
+4. Publishing attaches it: the server checks that it belongs to the user and is unused, then saves post and media in one transaction. So a failed upload can never create a broken post. That is why the PRD's states "publishing" and "failed" exist only in the browser: the server only knows complete posts.
+5. Avatars and covers work the same way. A replaced picture is deleted after the transaction, because files can't be part of one. It gets the status `deleting` first, so if removing the file fails, the cleanup tries again.
+6. The browser makes pictures smaller before the upload (posts: at most 2048 px). That also removes hidden data such as the place where a photo was taken. The server can't enforce this without an image library, so someone who uses the API directly can still upload their own original. Videos are uploaded as they are, and the form says so.
+7. A cleanup job (`jobs/mediaCleanup.js`) runs at the start and every hour. It deletes `temporary` files older than 24 hours. It changes the status before it removes the file, so it can't delete a file that is being published at that moment.
 
 Files are only available through `GET /media/:id`, which applies the rule of the post it belongs to. Express's `sendFile` supports ranges, so videos can be seeked. Responses use `nosniff`; media of private communities is never cached by shared caches.
 

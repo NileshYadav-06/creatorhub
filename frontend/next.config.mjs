@@ -27,7 +27,14 @@ const nextConfig = {
 
   // Both options stop Next.js from creating an AGENTS.md file. We have our own CLAUDE.md.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Because of proxy.js, Next.js cuts every request at 10 MB, which would break
+    // videos. A bit more than MAX_VIDEO_MB in the backend, which checks the real limit.
+    proxyClientMaxBodySize: "70mb",
+    // Next.js gives up when Express needs more than 30 seconds
+    proxyTimeout: 5 * 60_000,
+  },
 
   // Hide the small development badge, because it covers our navigation on phones.
   // Errors are still shown.

@@ -17,6 +17,7 @@ export function toCommunityPreview(community, membership) {
     status: community.status,
     avatarId: community.avatarId,
     memberCount: community.memberCount,
+    postCount: community.postCount ?? 0,
     membership: toMembership(membership),
   };
 }

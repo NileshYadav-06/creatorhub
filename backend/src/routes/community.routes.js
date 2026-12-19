@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as community from '../controllers/community.controller.js';
+import { showCommunityPosts } from '../controllers/post.controller.js';
 import { createCommunityLimiter, socialLimiter } from '../middleware/rateLimits.js';
 import { optionalAuth, requireAuth } from '../middleware/requireAuth.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
@@ -28,6 +29,7 @@ router.delete('/:slug/archive', requireAuth, community.reopen);
 router.put('/:slug/membership', requireAuth, socialLimiter, community.join);
 router.delete('/:slug/membership', requireAuth, socialLimiter, community.leave);
 
+router.get('/:slug/posts', optionalAuth, validateQuery(pageSchema), showCommunityPosts);
 router.get('/:slug/members', optionalAuth, validateQuery(listMembersSchema), community.showMembers);
 router.patch('/:slug/members/:username', requireAuth, validateBody(changeRoleSchema), community.setRole);
 router.get('/:slug/requests', requireAuth, validateQuery(pageSchema), community.showRequests);

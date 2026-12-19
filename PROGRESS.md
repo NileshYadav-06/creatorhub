@@ -1,6 +1,6 @@
 # PROGRESS.md — CreatorHub
 
-**Current phase:** Phase 4 is built and tested. Phase 5 (posts and media) is next, after the owner's approval.
+**Current phase:** Phase 5 is built and tested. Phase 6 (feeds and interactions) is next, after the owner's approval.
 
 **Last updated:** 2026-12-20
 
@@ -13,7 +13,7 @@
 | 2 | Database and login | Completed |
 | 3 | Profiles and social graph | Completed |
 | 4 | Communities | Completed |
-| 5 | Posts and media | Not started |
+| 5 | Posts and media | Completed |
 | 6 | Feeds and interactions | Not started |
 | 7 | Search and discovery | Not started |
 | 8 | Direct messages | Not started |
@@ -50,8 +50,13 @@ List only things that are built and tested.
 | Joining, leaving, requests for private communities | 2026-12-20 | Automated tests, also many people at the same moment. Browser from both sides |
 | Roles: owner, moderator, member | 2026-12-20 | Automated tests of 6 actions with 8 kinds of people |
 | List of communities with search, category and sorting; communities on profiles | 2026-12-20 | Automated tests and browser |
+| Posts with text, up to 4 pictures or one video, on the own profile or in a community | 2026-12-20 | Automated tests and browser, with real WebM and MP4 recordings |
+| Editing and deleting own posts, page of a post, lists on profiles and in communities | 2026-12-20 | Automated tests and browser |
+| Who sees a post: one rule for posts, lists and files | 2026-12-20 | Automated tests: 13 kinds of viewers, 3 places, every way to reach a post |
+| Large uploads through the Next.js proxy | 2026-12-20 | 50 MB, fast and slowly in 42 seconds. 61 MB is refused |
+| Cleanup of unused files | 2026-12-20 | Automated tests, also publishing during the cleanup |
 
-Automated tests: 82, all pass (`npm --prefix backend test`).
+Automated tests: 105, all pass (`npm --prefix backend test`).
 
 Home, Explore, Messages, Notifications and Saved exist only as pages that say "This page isn't built yet".
 
@@ -69,10 +74,13 @@ Home, Explore, Messages, Notifications and Saved exist only as pages that say "T
 | B2 | Someone who knows an email can block its login for 15 minutes with 10 wrong passwords | Low | Accepted for the MVP. The alternative is unlimited guessing |
 | B3 | Login limits are counted in memory, so a restart of the API resets them | Low | Accepted. Fine for one server |
 
-| B4 | Pictures that were uploaded but never saved stay on the disk | Low | Open until the cleanup job in Phase 5 (T5.6) |
+| B4 | Pictures that were uploaded but never saved stay on the disk | Low | Fixed in Phase 5 by the cleanup job |
 | B5 | With many blocked people (thousands), list queries get slower, because all their IDs are part of the query | Low | Accepted. Measure in Phase 11 |
 
 | B6 | The search in the list of communities reads all active communities | Low | Accepted for some thousands. Measure in Phase 7 |
+
+| B7 | Node.js stops uploads after 5 minutes, so 60 MB need about 1.6 Mbit/s | Low | Accepted. The limit protects the server against very slow connections |
+| B8 | Videos keep hidden data, for example the place where they were filmed | Medium | The form warns about it. Removing it needs ffmpeg (P1) |
 
 ## 5. Moved P1 tasks
 
@@ -81,6 +89,7 @@ None.
 ## 6. Log
 
 - **2026-12-20** Read the PRD. Wrote the project docs in the style of `knowbase-ai`. Built Phase 1.
+- **2026-12-20** Built Phase 5.
 - **2026-12-20** Built Phase 4.
 - **2026-12-20** First commit on GitHub with Phases 1 to 3.
 - **2026-12-20** Built Phase 3. Found and fixed in the browser: "Save" before a big picture was ready lost the picture without a message.

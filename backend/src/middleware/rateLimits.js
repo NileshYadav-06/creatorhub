@@ -31,6 +31,8 @@ export const loginLimiter = createLimiter({
 // All limits below count per user, so they run after requireAuth
 export const uploadLimiter = createLimiter({ limit: 60, keyGenerator: (req) => req.user.id });
 
+export const postLimiter = createLimiter({ limit: 30, keyGenerator: (req) => req.user.id });
+
 export const createCommunityLimiter = createLimiter({ limit: 10, keyGenerator: (req) => req.user.id });
 
 // Following, blocking, joining: nobody can annoy thousands of people with a script

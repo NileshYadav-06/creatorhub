@@ -80,15 +80,15 @@ Needs: approval of the decisions in `ARCHITECTURE.md` §12.
 - T5.5 `/create` with progress, preview, alt text, retry; `/post/:postId`; post component.
 - T5.6 Cleanup job. It also deletes avatars and covers that were uploaded but never saved.
 - T5.7 Larger uploads through the Next.js proxy (`proxyClientMaxBodySize`, the default is 10 MB).
-- T5.8 Deleting a community or making it private also changes its posts, and `postCount` for communities and profiles.
+- T5.8 Deleting a community or making it private also changes its posts, and `postCount` for communities.
 
 **Accept:** PRD §6.5, §6.14. Tests: foreign media can't be attached, private media gives 404 to others, oversized and fake files refused, cleanup spares used files.
 
 ### Phase 6 — Feeds and interactions
-- T6.1 Home, following, community, explore with cursor and sorting.
-- T6.2 `hotScore`.
+- T6.1 Home, following, explore, and sorting for communities (their list of posts exists since Phase 5).
+- T6.2 `hotScore`, also for the posts that already exist.
 - T6.3 Likes and bookmarks, with immediate feedback in the UI.
-- T6.4 Comments and replies.
+- T6.4 Comments and replies. Authors who left a private community still see their post, but must not see the comments of others.
 - T6.5 Pages `/home`, `/following`, `/explore`, `/bookmarks`; endless list with a "Load more" button as fallback.
 
 **Accept:** PRD §6.6, §6.7. Tests: no duplicates when posts arrive between pages, each visibility rule in each feed, parallel likes count once, queries use an index (`explain`).

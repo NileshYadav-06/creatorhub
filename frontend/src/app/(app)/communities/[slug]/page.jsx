@@ -1,5 +1,8 @@
+import PostList from "@/components/posts/PostList";
+import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
-import { getCommunity } from "@/lib/community-data";
+import { getCommunity, getCommunityPath } from "@/lib/community-data";
+import { fetchFromApi } from "@/lib/server-api";
 
 export async function generateMetadata({ params }) {
   const { name, description } = await getCommunity((await params).slug);
@@ -19,5 +22,27 @@ export default async function CommunityPage({ params }) {
         : "Only members see its posts. Ask to join, and a moderator will decide.";
     return <EmptyState title="This community is private" text={text} />;
   }
-  return <EmptyState title="No posts yet" text="Posting isn't built yet. Posts will appear here." />;
+
+  const { slug, status, membership } = community;
+  const apiPath = `${getCommunityPath(slug)}/posts`;
+  const firstPage = await fetchFromApi(apiPath);
+  const canWrite = membership?.status === "active" && status === "active";
+
+  return (
+    <section aria-labelledby="posts">
+      <div className="mb-5 flex min-h-11 items-center justify-between gap-3">
+        <h2 id="posts" className="text-[1.375rem] font-semibold">
+          Posts
+        </h2>
+        {canWrite && <Button href={`/create?community=${slug}`}>New post</Button>}
+      </div>
+      <PostList apiPath={apiPath} firstPage={firstPage} hideCommunity>
+        <EmptyState
+          headingLevel="h3"
+          title="No posts yet"
+          text={canWrite ? "Write the first one." : "When members publish something, it appears here."}
+        />
+      </PostList>
+    </section>
+  );
 }

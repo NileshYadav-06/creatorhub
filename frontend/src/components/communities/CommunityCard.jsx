@@ -1,13 +1,13 @@
 import Link from "next/link";
 import CommunityTab from "@/components/ui/CommunityTab";
 import Icon from "@/components/ui/Icon";
-import { categories, formatMemberCount } from "@/lib/communities";
+import { categories, formatMemberCount, formatPostCount } from "@/lib/communities";
 
 const membershipNotes = { owner: "You own this", moderator: "You're a moderator", member: "You're a member" };
 
 // One community in a list: the card under its colored tab
 export default function CommunityCard({ community }) {
-  const { slug, name, hue, description, category, memberCount, visibility, status, membership } = community;
+  const { slug, name, hue, description, category, memberCount, postCount, visibility, status, membership } = community;
   const note = membership?.status === "active" && membershipNotes[membership.role];
 
   return (
@@ -31,6 +31,7 @@ export default function CommunityCard({ community }) {
         )}
         {status === "archived" && <span>Archived</span>}
         <span>{formatMemberCount(memberCount)}</span>
+        <span>{formatPostCount(postCount)}</span>
         <span>{categories[category]}</span>
         {note && <span className="font-semibold text-ink">{note}</span>}
       </p>

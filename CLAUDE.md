@@ -68,7 +68,7 @@ Ports 3000 and 4000 belong to another project (`knowbase-ai`) on this computer. 
 Every one of these has caused real leaks in real products:
 
 1. The user is always `req.user` or `socket.data.user`. Never trust a user ID from the client.
-2. Every query that returns posts goes through the visibility rules in `ARCHITECTURE.md` §7: feeds, search, trending, bookmarks, comments, media, notifications.
+2. Every query that returns posts goes through `services/postVisibility.service.js`: feeds, search, trending, bookmarks, comments, media, notifications. Never query `Post` directly to show something. The rules are in `ARCHITECTURE.md` §7.
 3. Something the user may not see returns **404**, not 403, so its existence isn't revealed. Use 403 only when they can see it but may not change it.
 4. Every socket event checks login, conversation membership and the payload. Joining a room once is not enough.
 5. Hiding a button is not authorization.

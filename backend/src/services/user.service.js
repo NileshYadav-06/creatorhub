@@ -6,7 +6,7 @@ import { Block } from '../models/Block.js';
 import { Follow } from '../models/Follow.js';
 import { User } from '../models/User.js';
 import { getHiddenUserIds, isBlockedBetween } from '../policies/blocks.js';
-import { removeMediaByIds, swapPictures } from './media.service.js';
+import { removeDeletingMedia, swapPictures } from './media.service.js';
 
 function createNotFoundError() {
   return new AppError(404, 'NOT_FOUND', "This profile isn't available.");
@@ -63,7 +63,7 @@ export async function updateProfile(userId, changes) {
     return user.save();
   });
 
-  await removeMediaByIds(replacedIds);
+  await removeDeletingMedia({ _id: replacedIds });
   return updatedUser;
 }
 

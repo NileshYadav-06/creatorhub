@@ -5,54 +5,14 @@ import { Community } from '../src/models/Community.js';
 import { CommunityMember } from '../src/models/CommunityMember.js';
 import { Media } from '../src/models/Media.js';
 import { User } from '../src/models/User.js';
-import { createSession, registerUser } from '../src/services/auth.service.js';
 import { createCommunity, updateCommunity } from '../src/services/community.service.js';
 import { joinCommunity, leaveCommunity } from '../src/services/membership.service.js';
-import { createAccountValues, del, get, patch, pngImage, post, put, upload } from './helpers/client.js';
+import { addMember, createAccount, createCommunityValues, createWithOwner } from './helpers/accounts.js';
+import { del, get, patch, pngImage, post, put, upload } from './helpers/client.js';
 import { useTestDatabase } from './helpers/database.js';
 
 useTestDatabase();
 const app = createApp();
-
-let number = 0;
-
-function createValues(changes = {}) {
-  number += 1;
-  return {
-    name: `Community ${number}`,
-    slug: `community-${number}`,
-    description: 'A place for testing things',
-    category: 'photography',
-    hue: 'lake',
-    visibility: 'public',
-    ...changes,
-  };
-}
-
-// Without the API, because the limit for registrations would stop this file
-async function createAccount() {
-  const document = await registerUser(createAccountValues());
-  const { token } = await createSession(document.id);
-  return { id: document.id, username: document.username, cookie: `creatorhub_session=${token}`, document };
-}
-
-// Creates the community without the API, so the limit of the API doesn't count
-async function createWithOwner(changes) {
-  const owner = await createAccount();
-  const community = await createCommunity(owner.document, createValues(changes));
-  return { owner, slug: community.slug, path: `/communities/${community.slug}`, name: community.name };
-}
-
-async function addMember(slug, changes = {}) {
-  const account = await createAccount();
-  const community = await Community.findOne({ slug });
-  const values = { role: 'member', status: 'active', ...changes };
-  await CommunityMember.create({ communityId: community._id, userId: account.id, ...values });
-  if (values.status === 'active') {
-    await Community.updateOne({ slug }, { $inc: { memberCount: 1 } });
-  }
-  return account;
-}
 
 // The saved number must always be the real number of active members
 async function checkMemberCount(slug, expected) {
@@ -71,7 +31,7 @@ function getNames(response) {
 
 test('creating a community makes its creator the owner', async () => {
   const account = await createAccount();
-  const values = createValues({ slug: 'Film-Cameras', rules: ['Be kind', 'No ads'] });
+  const values = createCommunityValues({ slug: 'Film-Cameras', rules: ['Be kind', 'No ads'] });
   const response = await post(app, '/communities', values, { cookie: account.cookie });
 
   assert.equal(response.status, 201);
@@ -86,12 +46,12 @@ test('creating a community makes its creator the owner', async () => {
   assert.equal(seenByVisitor.body.canSeeInside, true);
   assert.equal(seenByVisitor.body.openRequestCount, undefined);
 
-  assert.equal((await post(app, '/communities', createValues())).status, 401);
+  assert.equal((await post(app, '/communities', createCommunityValues())).status, 401);
 });
 
 test('an address can exist only once, also when created at the same moment', async () => {
   const account = await createAccount();
-  const create = () => createCommunity(account.document, createValues({ slug: 'only-once' }));
+  const create = () => createCommunity(account.document, createCommunityValues({ slug: 'only-once' }));
   const results = await Promise.allSettled([create(), create(), create(), create()]);
 
   assert.equal(results.filter((result) => result.status === 'fulfilled').length, 1);
@@ -116,7 +76,7 @@ test('bad values are refused with a message for the right field', async () => {
   };
   for (const [field, values] of Object.entries(badValues)) {
     for (const value of values) {
-      const result = createCommunitySchema.safeParse(createValues({ [field]: value }));
+      const result = createCommunitySchema.safeParse(createCommunityValues({ [field]: value }));
       assert.equal(result.success, false, `${field} should refuse ${JSON.stringify(value)}`);
       assert.ok(result.error.issues.every((issue) => issue.path[0] === field));
     }
@@ -388,7 +348,7 @@ test('the directory sorts, filters and pages without duplicates', async () => {
   const owner = await createAccount();
   const slugs = [];
   for (const [i, memberCount] of [5, 9, 5, 1, 5].entries()) {
-    const values = createValues({ name: `Pagetest ${i}`, category: i < 4 ? 'music' : 'books' });
+    const values = createCommunityValues({ name: `Pagetest ${i}`, category: i < 4 ? 'music' : 'books' });
     const { slug } = await createCommunity(owner.document, values);
     await Community.updateOne({ slug }, { memberCount });
     slugs.push(slug);

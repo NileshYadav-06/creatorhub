@@ -62,7 +62,7 @@ export default function CommunityDangerZone({ slug, name, isArchived }) {
         isOpen={question === "delete"}
         onClose={close}
         title={`Delete ${name} for good?`}
-        text="The community, its memberships and pictures are deleted for everyone. This can't be undone."
+        text="The community and all posts in it are deleted for everyone, also the posts of other members. This can't be undone."
         confirmLabel="Delete for good"
         onConfirm={deleteForGood}
       >

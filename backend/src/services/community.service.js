@@ -4,8 +4,10 @@ import { AppError } from '../lib/errors.js';
 import { findPage } from '../lib/page.js';
 import { Community } from '../models/Community.js';
 import { CommunityMember } from '../models/CommunityMember.js';
+import { Media } from '../models/Media.js';
+import { Post } from '../models/Post.js';
 import { canManage, canModerate, canSeeInside } from '../policies/communities.js';
-import { removeMediaByIds, swapPictures } from './media.service.js';
+import { removeDeletingMedia, swapPictures } from './media.service.js';
 import { findVisibleUser } from './user.service.js';
 
 const DUPLICATE_KEY = 11000;
@@ -75,6 +77,10 @@ export async function updateCommunity(slug, viewer, changes) {
     const current = await Community.findById(found._id);
     const becomesPublic = current.visibility === 'private' && changes.visibility === 'public';
 
+    if (changes.visibility && changes.visibility !== current.visibility) {
+      const visibility = changes.visibility === 'private' ? 'community' : 'public';
+      await Post.updateMany({ communityId: current._id }, { visibility });
+    }
     replacedIds = await swapPictures(current, changes, { uploaderId: viewer._id, communityId: current._id });
     current.set(changes);
     // Everyone can join a public community, so open requests are accepted
@@ -88,7 +94,7 @@ export async function updateCommunity(slug, viewer, changes) {
     return current.save();
   });
 
-  await removeMediaByIds(replacedIds);
+  await removeDeletingMedia({ _id: replacedIds });
   return toCommunity(community, membership);
 }
 
@@ -99,7 +105,7 @@ export async function setArchived(slug, viewer, isArchived) {
   return toCommunity(community, membership);
 }
 
-// Deletes the community for good. Posts follow in Phase 5.
+// Deletes the community for good, with everything in it
 export async function deleteCommunity(slug, viewer, confirmName) {
   const { community } = await findCommunityToManage(slug, viewer);
   if (confirmName.trim() !== community.name) {
@@ -108,11 +114,18 @@ export async function deleteCommunity(slug, viewer, confirmName) {
     });
   }
 
+  let usedMedia;
   await mongoose.connection.transaction(async () => {
+    const postIds = await Post.distinct('_id', { communityId: community._id });
+    const pictureIds = [community.avatarId, community.coverId].filter(Boolean);
+    usedMedia = { $or: [{ postId: { $in: postIds } }, { _id: { $in: pictureIds } }] };
+
+    await Media.updateMany(usedMedia, { status: 'deleting' });
+    await Post.deleteMany({ communityId: community._id });
     await CommunityMember.deleteMany({ communityId: community._id });
     await Community.deleteOne({ _id: community._id });
   });
-  await removeMediaByIds([community.avatarId, community.coverId].filter(Boolean));
+  await removeDeletingMedia(usedMedia);
 }
 
 // Adds the membership of the viewer to each community, with one query for all

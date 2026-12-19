@@ -36,6 +36,12 @@ export default function SideNavigation({ user }) {
             </Link>
           );
         })}
+        {user && (
+          <Button href="/create" title="New post" className="mt-4 max-lg:size-12 max-lg:px-0">
+            <Icon name="plus" className="size-6 lg:hidden" />
+            <span className="max-lg:sr-only">New post</span>
+          </Button>
+        )}
       </nav>
 
       <div className="mt-auto flex flex-col items-center gap-2 pt-6 lg:items-stretch">

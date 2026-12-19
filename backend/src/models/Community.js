@@ -17,6 +17,7 @@ const communitySchema = new mongoose.Schema(
     coverId: { type: mongoose.ObjectId, ref: 'Media', default: null },
     // Changes only together with a membership, in one transaction
     memberCount: { type: Number, default: 0, min: 0 },
+    postCount: { type: Number, default: 0, min: 0 },
     // "archived": read-only and not in the directory
     status: { type: String, enum: ['active', 'archived'], default: 'active' },
   },

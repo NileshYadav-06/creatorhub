@@ -4,19 +4,22 @@ import mongoose from 'mongoose';
 const mediaSchema = new mongoose.Schema(
   {
     ownerId: { type: mongoose.ObjectId, ref: 'User', required: true, index: true },
-    // Set when it is the picture of a community and not of a profile
+    purpose: { type: String, enum: ['avatar', 'cover', 'post'], required: true },
+    kind: { type: String, enum: ['image', 'video'], default: 'image' },
+    // Where the file is used. Without both it is the picture of a profile.
     communityId: { type: mongoose.ObjectId, ref: 'Community', default: null },
-    purpose: { type: String, enum: ['avatar', 'cover'], required: true },
+    postId: { type: mongoose.ObjectId, ref: 'Post', default: null, index: true },
     mimeType: { type: String, required: true },
     sizeBytes: { type: Number, required: true },
     storageKey: { type: String, required: true, unique: true },
     // "temporary": uploaded, but not used anywhere (yet). Only the owner can see it.
-    status: { type: String, enum: ['temporary', 'attached'], default: 'temporary' },
+    // "deleting": nobody can see or use it any more, and its file will be removed.
+    status: { type: String, enum: ['temporary', 'attached', 'deleting'], default: 'temporary' },
   },
   { timestamps: true },
 );
 
-// For the cleanup of files that nobody used (Phase 5)
+// For the cleanup in jobs/mediaCleanup.js
 mediaSchema.index({ status: 1, updatedAt: 1 });
 
 export const Media = mongoose.model('Media', mediaSchema);

@@ -37,6 +37,9 @@ export function createSlug(name) {
     .replace(/^-+|-+$/g, "");
 }
 
-export function formatMemberCount(count) {
-  return `${count.toLocaleString("en")} ${count === 1 ? "member" : "members"}`;
+function formatCount(count, one, many) {
+  return `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 }
+
+export const formatMemberCount = (count) => formatCount(count, "member", "members");
+export const formatPostCount = (count) => formatCount(count, "post", "posts");

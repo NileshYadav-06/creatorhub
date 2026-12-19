@@ -34,5 +34,7 @@ export const env = {
   mongodPath: process.env.MONGOD_PATH || '',
   storageFolder: path.resolve(backendFolder, process.env.STORAGE_FOLDER || 'storage'),
   maxProfileImageMb: readPositiveNumber('MAX_PROFILE_IMAGE_MB', 4),
+  maxPostImageMb: readPositiveNumber('MAX_POST_IMAGE_MB', 8),
+  maxVideoMb: readPositiveNumber('MAX_VIDEO_MB', 60),
   bcryptCost: readPositiveNumber('BCRYPT_COST', 12),
 };

@@ -1,6 +1,6 @@
 import Avatar from "@/components/ui/Avatar";
 import Icon from "@/components/ui/Icon";
-import { formatMemberCount } from "@/lib/communities";
+import { formatMemberCount, formatPostCount } from "@/lib/communities";
 import { canModerate, isOwner } from "@/lib/community-data";
 import { getMediaUrl } from "@/lib/media";
 import CommunityNavigation from "./CommunityNavigation";
@@ -9,7 +9,7 @@ import MembershipButton from "./MembershipButton";
 // The top of every page of a community. The name is written on the colored tab,
 // like on every post of this community.
 export default function CommunityHeader({ community, isLoggedIn }) {
-  const { slug, name, hue, description, visibility, status, coverId, avatarId, memberCount, membership } = community;
+  const { slug, name, hue, description, visibility, status, coverId, avatarId, memberCount, postCount, membership } = community;
   const coverUrl = getMediaUrl(coverId);
   const basePath = `/communities/${slug}`;
 
@@ -38,6 +38,7 @@ export default function CommunityHeader({ community, isLoggedIn }) {
             <p className="line-clamp-3 wrap-anywhere">{description}</p>
             <p className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted">
               <span>{formatMemberCount(memberCount)}</span>
+              <span>{formatPostCount(postCount)}</span>
               {visibility === "private" && (
                 <span className="inline-flex items-center gap-1">
                   <Icon name="lock" className="size-4" /> Private

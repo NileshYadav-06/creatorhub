@@ -5,7 +5,8 @@ import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
 
-// Saved posts are here, because the bar at the bottom has no room for them
+// The bar at the bottom has no room for a new post, so it is here. Saved posts are
+// in the menu of the account.
 export default function PhoneTopBar({ user }) {
   return (
     <header className="flex items-center justify-between border-b border-line px-4 py-2 sm:hidden">
@@ -13,16 +14,16 @@ export default function PhoneTopBar({ user }) {
       <div className="flex items-center">
         {user && (
           <Link
-            href="/bookmarks"
-            aria-label="Saved"
+            href="/create"
+            aria-label="New post"
             className="inline-flex size-11 items-center justify-center rounded-control hover:bg-primary-soft"
           >
-            <Icon name="bookmark" />
+            <Icon name="plus" />
           </Link>
         )}
         <ThemeToggle />
         {user ? (
-          <UserMenu user={user} position="[position-area:bottom_span-left]" />
+          <UserMenu user={user} showSaved position="[position-area:bottom_span-left]" />
         ) : (
           <Button href="/login" variant="secondary" className="ml-1 px-4">
             Log in

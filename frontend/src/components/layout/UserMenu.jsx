@@ -10,7 +10,8 @@ import { getMediaUrl } from "@/lib/media";
 // The own avatar, which opens a small menu. The browser's popover feature closes
 // it with Escape or a click outside, and brings the keyboard focus back.
 // "position" says where it opens, e.g. "[position-area:bottom_span-left]".
-export default function UserMenu({ user, position, showName = false }) {
+// "showSaved" adds a link to the saved posts, for phones.
+export default function UserMenu({ user, position, showName = false, showSaved = false }) {
   const menuId = useId();
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState(null);
@@ -62,6 +63,11 @@ export default function UserMenu({ user, position, showName = false }) {
           <MenuLink href={`/u/${user.username}`} onClick={close}>
             Your profile
           </MenuLink>
+          {showSaved && (
+            <MenuLink href="/bookmarks" onClick={close}>
+              Saved posts
+            </MenuLink>
+          )}
           <MenuLink href="/settings/profile" onClick={close}>
             Settings
           </MenuLink>

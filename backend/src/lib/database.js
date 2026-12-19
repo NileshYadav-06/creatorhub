@@ -6,6 +6,7 @@ import '../models/Community.js';
 import '../models/CommunityMember.js';
 import '../models/Follow.js';
 import '../models/Media.js';
+import '../models/Post.js';
 import '../models/Session.js';
 import '../models/User.js';
 

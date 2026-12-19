@@ -2,7 +2,7 @@
 
 A real-time community and creator platform: communities, creator profiles, posts, and live conversations.
 
-**Status:** in development. People can create an account, edit their profile with pictures, follow or block others, and start, find and join communities. Posts and messages follow in later phases. See [PROGRESS.md](PROGRESS.md).
+**Status:** in development. People can create an account, edit their profile with pictures, follow or block others, start, find and join communities, and publish posts with pictures or video. Feeds, comments and messages follow in later phases. See [PROGRESS.md](PROGRESS.md).
 
 Built with Next.js, React, Node.js, Express, MongoDB and Socket.IO. No paid services are needed.
 
