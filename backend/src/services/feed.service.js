@@ -18,6 +18,10 @@ async function getJoinedIds(viewer) {
   return memberships.map((membership) => membership.communityId);
 }
 
+export function getArchivedCommunityIds() {
+  return Community.distinct('_id', { status: 'archived' });
+}
+
 // What belongs in each feed. Who may see a post is checked separately, for all of
 // them in the same way, by findVisiblePosts.
 export const feedFilters = {
@@ -35,7 +39,7 @@ export const feedFilters = {
 
   // Everything public. Archived communities can be read, but not discovered.
   async explore() {
-    const archivedIds = await Community.distinct('_id', { status: 'archived' });
+    const archivedIds = await getArchivedCommunityIds();
     return { visibility: 'public', status: 'published', communityId: { $nin: archivedIds } };
   },
 };

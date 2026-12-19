@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { toSearchWords } from '../lib/searchWords.js';
 import { categories, hues } from '../lib/communityOptions.js';
 
 const communitySchema = new mongoose.Schema(
@@ -6,6 +7,7 @@ const communitySchema = new mongoose.Schema(
     name: { type: String, required: true },
     slug: { type: String, required: true, unique: true },
     description: { type: String, required: true },
+    searchWords: { type: [String], select: false },
     category: { type: String, enum: categories, required: true },
     hue: { type: String, enum: hues, required: true },
     visibility: { type: String, enum: ['public', 'private'], required: true },
@@ -27,5 +29,13 @@ const communitySchema = new mongoose.Schema(
 // For the directory: largest first, and newest first
 communitySchema.index({ status: 1, memberCount: -1, _id: -1 });
 communitySchema.index({ status: 1, _id: -1 });
+
+communitySchema.index({ searchWords: 1 });
+
+communitySchema.pre('save', function () {
+  if (this.isModified('name') || this.isModified('description')) {
+    this.searchWords = toSearchWords(this.name, this.description);
+  }
+});
 
 export const Community = mongoose.model('Community', communitySchema);

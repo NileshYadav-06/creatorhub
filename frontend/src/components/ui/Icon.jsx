@@ -7,6 +7,12 @@ const paths = {
       <path d="m15.5 8.5-2 5-5 2 2-5z" />
     </>
   ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </>
+  ),
   people: (
     <>
       <circle cx="9" cy="8" r="3.5" />

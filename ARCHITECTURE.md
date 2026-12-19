@@ -126,7 +126,7 @@ Every collection has `_id`. `createdAt` / `updatedAt` are set by Mongoose in UTC
 | `blocks` | blockerId, blockedId | **U** (blockerId, blockedId) · (blockerId, _id) · blockedId |
 | `communities` | name, slug, description, category, hue, visibility (`public`, `private`), rules[≤15], ownerId, avatarId, coverId, memberCount, postCount, status (`active`, `archived`) | **U** slug · ownerId · (status, memberCount, _id) · (status, _id) |
 | `communityMembers` | communityId, userId, role (`member`, `moderator`, `owner`), status (`pending`, `active`, `banned`), later mutedUntil | **U** (communityId, userId) · (userId, status, _id) · (communityId, status, _id) |
-| `posts` | authorId, communityId?, type (`text`, `image`, `video`), text, tags[≤5], media[≤4] { _id, kind, altText, width, height }, visibility (`public`, `community`), status (`published`, `removed`, `deleted`), editedAt, likeCount, commentCount, hotScore | (communityId, status, _id) · (authorId, status, _id) · (visibility, status, _id) · the same three with hotScore · (status, hotScore, _id) · later text(text, tags) |
+| `posts` | authorId, communityId?, type (`text`, `image`, `video`), text, tags[≤5], media[≤4] { _id, kind, altText, width, height }, visibility (`public`, `community`), status (`published`, `removed`, `deleted`), editedAt, likeCount, commentCount, hotScore | (communityId, status, _id) · (authorId, status, _id) · (visibility, status, _id) · the same three with hotScore · (status, hotScore, _id) · (searchWords, _id) |
 | `media` ⁺ | ownerId, kind (`image`, `video`), mimeType, sizeBytes, storageKey, purpose (`avatar`, `cover`, `post`), communityId?, postId?, status (`temporary`, `attached`, `deleting`) | **U** storageKey · ownerId · postId · (status, updatedAt) |
 | `comments` | postId, authorId, parentId?, text, replyCount, status (`published`, `removed`, `deleted`), editedAt | (postId, parentId, _id) · authorId |
 | `likes` | userId, postId | **U** (userId, postId) · postId |
@@ -248,15 +248,23 @@ In words: ten times more engagement is worth the same as being 12.5 hours newer.
 
 **Speed**, measured with 50,000 posts: every feed needs less than 10 ms, also for someone who follows 1,500 people and is in 150 communities. Before the index (status, hotScore, _id) existed, "popular" needed 362 ms for that person, because MongoDB collected all 50,000 posts and sorted them. A test with 3,000 posts watches this. It could get slow for someone who follows many people who all stopped posting long ago: then MongoDB walks through many newer posts of others.
 
-**Trending (P1)** counts likes and comments from the last 24 hours or 7 days, only on public content.
+**Trending (P1):** see §9.
 
 **Cursor pagination:** the cursor holds the sort value and `_id` of the last item, and the next page asks for items after it. With page numbers, a new post would push an item onto the next page and it would show twice. With "popular" a score can change between two pages, so the frontend also drops IDs it already has.
 
 ## 9. Search
 
-MongoDB text index for posts, prefix search on lowercase username and display name. Communities are searched by the start of any word in name and description. That has to read every active community, which is fine for some thousands. Phase 7 decides with measurements whether it needs an index of its own. User input is escaped before it is used in a pattern. Results use the filters from §7.
+Users, communities and posts have a field `searchWords`: their text as simple lowercase words without accents ("Café CAMERAS!" → `cafe`, `cameras`). Every word of a search must match the beginning of a saved word, so "cam" finds "cameras". Results use the filters from §7, and the words are never sent to the browser.
 
-Limits: whole words only for text, no typo tolerance. A separate search service is justified only when users really need that, or when measurements show that search is too slow.
+**Why not MongoDB's text index?** Measured with 50,000 posts: for a common word the text index needed 90 to 107 ms, because it reads every match before sorting. The word list needed 1 to 4 ms. The price: about 2.5 times more data for each post.
+
+Sorting: people by followers, communities by members, posts by popular or latest. Posts in archived communities are left out.
+
+Limits: no typo tolerance, and signs are ignored ("c++" searches for "c"). At most 500 different words of a post are saved. A separate search service is justified only when users really need more.
+
+**Trending** shows the 20 posts with the most new likes and comments (comments count double), or the 20 communities with the most new members, in 24 hours or 7 days. Only public content. It is calculated for every request: 159 ms with 200,000 likes in a week. With more traffic it should be cached for a minute.
+
+Recent searches are saved only in the browser and are cleared when logging out.
 
 ## 10. Real-time messaging
 
@@ -313,7 +321,7 @@ These answer the open questions in PRD §17.
 | 1 | Sessions or tokens | Sessions in MongoDB, HTTP-only cookie | Real logout and suspension. JavaScript can't read the cookie, unlike a JWT in `localStorage` | One extra lookup per request; needs CSRF protection |
 | 2 | Rendering | Server for public pages, client for personal ones | Previews and speed where they matter | Two ways of loading data |
 | 3 | Reference or embed | §5 | No unlimited arrays | More queries, solved with `$in` |
-| 4 | Search | MongoDB text index + prefix | Nothing to install | No typo tolerance |
+| 4 | Search | Own list of words with an index (§9) | Nothing to install, faster than the text index | No typo tolerance, more data |
 | 5 | Media storage | Local disk behind an adapter | Free, private | One server only |
 | 6 | Video | MP4/WebM, 60 MB | Plays in browsers without converting | No codec check without ffmpeg |
 | 7 | Private messages | Admins see only a reported message | Privacy | Less context for a decision |

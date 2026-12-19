@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
+import { addSearchWords } from './jobs/addSearchWords.js';
 import { startMediaCleanup } from './jobs/mediaCleanup.js';
 import { addMissingScores } from './lib/hotScore.js';
 import { connectDatabase, disconnectDatabase } from './lib/database.js';
@@ -9,6 +10,7 @@ import { startSockets } from './sockets/index.js';
 try {
   await connectDatabase();
   await addMissingScores();
+  await addSearchWords();
 } catch (err) {
   console.error(`The database is not available: ${err.message}`);
   console.error('Start it with "npm run db:start" in the backend folder.');

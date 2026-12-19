@@ -121,8 +121,9 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 
 | Method | Path | Access | Phase | Purpose |
 |---|---|---|---|---|
-| GET | `/search` | public | 7 | `?q=&type=users\|communities\|posts`, q 2–80 characters |
-| GET | `/trending` | public | 7 (P1) | `?type=posts\|communities&window=day\|week` |
+| GET | `/search` | public | 7 | `?q=&type=users\|communities\|posts`, q 2–80 characters. For posts also `sort=popular\|latest` |
+| GET | `/search/suggestions` | public | 7 (P1) | `?q=` → `{ users, communities }`, up to 4 each |
+| GET | `/trending` | public | 7 (P1) | `?type=posts\|communities&window=day\|week`. Up to 20, no further pages |
 
 ### Conversations
 

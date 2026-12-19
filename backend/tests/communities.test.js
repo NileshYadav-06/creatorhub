@@ -373,7 +373,7 @@ test('the directory sorts, filters and pages without duplicates', async () => {
 test('the search finds starts of words, and special characters are harmless', async () => {
   const { slug } = await createWithOwner({ name: 'Zebra Öl C++ (Berlin)', description: 'Quokka pictures, mostly' });
 
-  for (const q of ['zeb', 'ZEBRA', 'öl', 'c++', '(ber', 'quokka', 'Zebra Öl']) {
+  for (const q of ['zeb', 'ZEBRA', 'zebra ol', 'c++ zebra', '(berl', 'quokka', 'Zebra Öl']) {
     assert.deepEqual(getSlugs(await get(app, `/communities?q=${encodeURIComponent(q)}`)), [slug], q);
   }
   for (const q of ['ebra', '.*', 'z.bra', '^', '$', '[', '\\', 'uokka']) {

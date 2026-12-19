@@ -6,6 +6,7 @@ import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import { api } from "@/lib/api";
 import { getMediaUrl } from "@/lib/media";
+import { clearRecentSearches } from "@/lib/recentSearches";
 
 // The own avatar, which opens a small menu. The browser's popover feature closes
 // it with Escape or a click outside, and brings the keyboard focus back.
@@ -27,6 +28,7 @@ export default function UserMenu({ user, position, showName = false, showSaved =
     setIsSending(true);
     try {
       await api.post("/auth/logout");
+      clearRecentSearches();
       // Loads the page completely new, so no private data stays in memory
       window.location.assign("/");
     } catch (apiError) {

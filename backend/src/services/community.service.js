@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { toCommunity, toCommunityPreview } from '../lib/communityFields.js';
 import { AppError } from '../lib/errors.js';
 import { findPage } from '../lib/page.js';
+import { createSearchFilter } from '../lib/searchWords.js';
 import { Bookmark } from '../models/Bookmark.js';
 import { Comment } from '../models/Comment.js';
 import { Community } from '../models/Community.js';
@@ -135,16 +136,11 @@ export async function deleteCommunity(slug, viewer, confirmName) {
 }
 
 // Adds the membership of the viewer to each community, with one query for all
-async function toPreviews(communities, viewer) {
+export async function toCommunityPreviews(communities, viewer) {
   const ids = communities.map((community) => community._id);
   const memberships = viewer ? await CommunityMember.find({ userId: viewer._id, communityId: ids }).lean() : [];
   const byCommunity = new Map(memberships.map((membership) => [String(membership.communityId), membership]));
   return communities.map((community) => toCommunityPreview(community, byCommunity.get(String(community._id))));
-}
-
-// Text from users must not work as a pattern: "c++" or ".*" are just letters here
-function escapePattern(text) {
-  return text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
 
 // The directory. Private communities are in it too, so people can ask to join.
@@ -154,14 +150,16 @@ export async function listCommunities(viewer, { q, category, sort, cursor, limit
     filter.category = category;
   }
   if (q) {
-    // At the start of any word: "cam" finds "Film cameras", but not "Scam"
-    const startsWord = { $regex: `(^|[^\\p{L}\\p{N}])${escapePattern(q)}`, $options: 'i' };
-    filter.$or = [{ name: startsWord }, { description: startsWord }];
+    const searchFilter = createSearchFilter(q);
+    if (!searchFilter) {
+      return { items: [], nextCursor: null };
+    }
+    Object.assign(filter, searchFilter);
   }
 
   const sortBy = sort === 'members' ? 'memberCount' : undefined;
   const { items, nextCursor } = await findPage(Community, filter, { cursor, limit, sortBy });
-  return { items: await toPreviews(items, viewer), nextCursor };
+  return { items: await toCommunityPreviews(items, viewer), nextCursor };
 }
 
 // Communities of one person, last joined first. Others see only the public ones:
@@ -177,5 +175,5 @@ export async function listUserCommunities(username, viewer, page) {
 
   const byId = new Map(communities.map((community) => [String(community._id), community]));
   const inOrder = ids.map((id) => byId.get(String(id))).filter(Boolean);
-  return { items: await toPreviews(inOrder, viewer), nextCursor: memberships.nextCursor };
+  return { items: await toCommunityPreviews(inOrder, viewer), nextCursor: memberships.nextCursor };
 }

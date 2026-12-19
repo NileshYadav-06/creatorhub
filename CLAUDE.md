@@ -61,7 +61,10 @@ Ports 3000 and 4000 belong to another project (`knowbase-ai`) on this computer. 
 - Use design tokens (`bg-surface`, `text-muted`), never raw hex colors or Tailwind's default palette.
 - Reuse `components/ui` before creating a component.
 
-**Both:** simple readable code, clear names, one responsibility per function. Comments explain why, not what.
+**Both:** write code like a normal developer would, easy to read for someone who is learning.
+- Choose the simple solution. No unnecessary code, helpers or abstractions.
+- Clear names, one responsibility per function.
+- Short, normal comments of one or two lines, only where the reason isn't obvious. Longer explanations belong in `ARCHITECTURE.md`.
 
 ## 5. Security rules
 

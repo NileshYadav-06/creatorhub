@@ -11,6 +11,7 @@ import communityRoutes from './routes/community.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import mediaRoutes from './routes/media.routes.js';
 import postRoutes from './routes/post.routes.js';
+import searchRoutes from './routes/search.routes.js';
 import userRoutes from './routes/user.routes.js';
 
 // All routes of version 1. A later version could run next to it.
@@ -27,6 +28,7 @@ function createApiRouter() {
   api.use('/comments', commentRoutes);
   api.use('/bookmarks', bookmarkRoutes);
   api.use('/media', mediaRoutes);
+  api.use(searchRoutes);
   return api;
 }
 

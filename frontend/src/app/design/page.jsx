@@ -27,7 +27,7 @@ const colors = [
   ["success", "bg-success"],
 ];
 const hues = ["moss", "lake", "brick", "marigold", "plum", "pine", "rose", "slate"];
-const icons = ["home", "compass", "people", "message", "bell", "heart", "bookmark", "login", "plus", "more", "lock", "sun", "moon"];
+const icons = ["home", "compass", "search", "people", "message", "bell", "heart", "bookmark", "login", "plus", "more", "lock", "sun", "moon"];
 
 function Section({ title, children }) {
   return (

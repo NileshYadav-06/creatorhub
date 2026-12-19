@@ -18,6 +18,7 @@ const postSchema = new mongoose.Schema(
     type: { type: String, enum: ['text', 'image', 'video'], required: true },
     text: { type: String, default: '' },
     tags: { type: [String], default: [] },
+    searchWords: { type: [String], select: false },
     media: { type: [postMediaSchema], default: [] },
     // "community": only for members. Copied from the community, and changed
     // together with it, so a feed can find public posts with one index.
@@ -47,5 +48,7 @@ postSchema.index({ status: 1, hotScore: -1, _id: -1 });
 // For "explore": all public posts
 postSchema.index({ visibility: 1, status: 1, _id: -1 });
 postSchema.index({ visibility: 1, status: 1, hotScore: -1, _id: -1 });
+
+postSchema.index({ searchWords: 1, _id: -1 });
 
 export const Post = mongoose.model('Post', postSchema);

@@ -9,9 +9,9 @@ export function readSort({ sort }, defaultSort) {
 
 // "popular" is simple and the same for everyone: likes and comments, and how new a
 // post is. So it is not called "for you" or "recommended".
-export default function SortTabs({ path, sort }) {
+export default function SortTabs({ path, params = {}, sort }) {
   const items = Object.entries(labels).map(([value, label]) => ({
-    href: `${path}?sort=${value}`,
+    href: `${path}?${new URLSearchParams({ ...params, sort: value })}`,
     label,
     isActive: value === sort,
   }));

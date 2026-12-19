@@ -12,6 +12,13 @@ export default function PhoneTopBar({ user }) {
     <header className="flex items-center justify-between border-b border-line px-4 py-2 sm:hidden">
       <Logo />
       <div className="flex items-center">
+        <Link
+          href="/search"
+          aria-label="Search"
+          className="inline-flex size-11 items-center justify-center rounded-control hover:bg-primary-soft"
+        >
+          <Icon name="search" />
+        </Link>
         {user && (
           <Link
             href="/create"

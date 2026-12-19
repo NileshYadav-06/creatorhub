@@ -67,27 +67,24 @@ export async function updateProfile(userId, changes) {
   return updatedUser;
 }
 
-// For the two lists below. The users come with one query for the whole page,
-// not with one for each row ("N+1 problem").
-async function toPeopleList({ items, nextCursor }, field, viewer) {
-  const ids = items.map((item) => item[field]);
-  const users = await User.find({ _id: ids, status: 'active' });
+export async function toPeople(users, viewer) {
+  const ids = users.map((user) => user._id);
   const follows = viewer ? await Follow.find({ followerId: viewer._id, followingId: ids }).lean() : [];
-
-  const usersById = new Map(users.map((user) => [user.id, user]));
   const followedIds = new Set(follows.map((follow) => String(follow.followingId)));
 
-  return {
-    items: ids
-      .map(String)
-      .filter((id) => usersById.has(id)) // a suspended person is left out
-      .map((id) => ({
-        ...toUserPreview(usersById.get(id)),
-        isOwn: id === viewer?.id,
-        isFollowing: followedIds.has(id),
-      })),
-    nextCursor,
-  };
+  return users.map((user) => ({
+    ...toUserPreview(user),
+    isOwn: Boolean(viewer?._id.equals(user._id)),
+    isFollowing: followedIds.has(String(user._id)),
+  }));
+}
+
+// Loads the users of one page of follows. Suspended users are left out.
+async function toPeopleList({ items, nextCursor }, field, viewer) {
+  const users = await User.find({ _id: items.map((item) => item[field]), status: 'active' });
+  const usersById = new Map(users.map((user) => [user.id, user]));
+  const usersInOrder = items.map((item) => usersById.get(String(item[field]))).filter(Boolean);
+  return { items: await toPeople(usersInOrder, viewer), nextCursor };
 }
 
 export async function listFollowers(username, viewer, page) {

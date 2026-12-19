@@ -1,6 +1,6 @@
 # PROGRESS.md — CreatorHub
 
-**Current phase:** Phase 6 is built and tested. Phase 7 (search and discovery) is next, after the owner's approval.
+**Current phase:** Phase 7 is built and tested. Phase 8 (direct messages) is next, after the owner's approval.
 
 **Last updated:** 2026-12-20
 
@@ -15,7 +15,7 @@
 | 4 | Communities | Completed |
 | 5 | Posts and media | Completed |
 | 6 | Feeds and interactions | Completed |
-| 7 | Search and discovery | Not started |
+| 7 | Search and discovery | Completed |
 | 8 | Direct messages | Not started |
 | 9 | Notifications and groups | Not started |
 | 10 | Reports, moderation, privacy | Not started |
@@ -59,8 +59,10 @@ List only things that are built and tested.
 | Speed of the feeds | 2026-12-20 | Measured with 50,000 posts: under 10 ms. Found and fixed a missing index (362 ms) |
 | Likes and saved posts | 2026-12-20 | Automated tests, also many at the same moment and during deleting. Browser |
 | Comments with replies, editing, deleting | 2026-12-20 | Automated tests, also answering during deleting. Browser |
+| Search for people, communities and posts, with suggestions and recent searches | 2026-12-20 | Automated tests for privacy, Hindi, accents and special characters. Browser |
+| Trending posts and communities, today and this week | 2026-12-20 | Automated tests and browser |
 
-Automated tests: 128, all pass (`npm --prefix backend test`).
+Automated tests: 138, all pass (`npm --prefix backend test`).
 
 Messages and Notifications exist only as pages that say "This page isn't built yet".
 
@@ -81,7 +83,7 @@ Messages and Notifications exist only as pages that say "This page isn't built y
 | B4 | Pictures that were uploaded but never saved stay on the disk | Low | Fixed in Phase 5 by the cleanup job |
 | B5 | With many blocked people (thousands), list queries get slower, because all their IDs are part of the query | Low | Accepted. Measure in Phase 11 |
 
-| B6 | The search in the list of communities reads all active communities | Low | Accepted for some thousands. Measure in Phase 7 |
+| B6 | The search in the list of communities reads all active communities | Low | Fixed in Phase 7 by the search words |
 
 | B7 | Node.js stops uploads after 5 minutes, so 60 MB need about 1.6 Mbit/s | Low | Accepted. The limit protects the server against very slow connections |
 | B8 | Videos keep hidden data, for example the place where they were filmed | Medium | The form warns about it. Removing it needs ffmpeg (P1) |
@@ -93,6 +95,7 @@ None.
 ## 6. Log
 
 - **2026-12-20** Read the PRD. Wrote the project docs in the style of `knowbase-ai`. Built Phase 1.
+- **2026-12-20** Built Phase 7.
 - **2026-12-20** Built Phase 6.
 - **2026-12-20** Built Phase 5.
 - **2026-12-20** Built Phase 4.

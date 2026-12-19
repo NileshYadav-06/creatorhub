@@ -81,7 +81,9 @@ export default function PostCard({ post, isFull = false, hideCommunity = false, 
           <ul aria-label="Tags" className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
             {tags.map((tag) => (
               <li key={tag} className="wrap-anywhere">
-                #{tag}
+                <Link href={`/search?${new URLSearchParams({ q: tag, type: "posts" })}`} className="hover:underline">
+                  #{tag}
+                </Link>
               </li>
             ))}
           </ul>

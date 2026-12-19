@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { AppError } from '../lib/errors.js';
 import { getStartScore } from '../lib/hotScore.js';
+import { toSearchWords } from '../lib/searchWords.js';
 import { Bookmark } from '../models/Bookmark.js';
 import { Community } from '../models/Community.js';
 import { CommunityMember } from '../models/CommunityMember.js';
@@ -103,6 +104,7 @@ export async function createPost(author, { communitySlug, text, tags, media }) {
       type,
       text,
       tags,
+      searchWords: toSearchWords(text, ...tags),
       media: media.map(({ id, altText, width, height }, index) => ({
         _id: id,
         kind: files[index].kind,
@@ -147,6 +149,8 @@ export async function updatePost(id, person, changes) {
     values.media = post.media.map((item) => ({ ...item, altText: altTexts.get(String(item._id)) ?? item.altText }));
   }
 
+  values.searchWords = toSearchWords(values.text ?? post.text, ...(values.tags ?? post.tags));
+
   // The condition makes sure that a post which was deleted a moment ago stays deleted
   const { matchedCount } = await Post.updateOne({ _id: post._id, status: 'published' }, values);
   if (matchedCount === 0) {
@@ -164,7 +168,7 @@ export async function deletePost(id, person) {
     // Only the first of two clicks matches, so the number goes down only once
     const { matchedCount } = await Post.updateOne(
       { _id: post._id, status: 'published' },
-      { status: 'deleted', text: '', tags: [], media: [] },
+      { status: 'deleted', text: '', tags: [], searchWords: [], media: [] },
     );
     if (matchedCount === 0) {
       throw createPostNotFoundError();

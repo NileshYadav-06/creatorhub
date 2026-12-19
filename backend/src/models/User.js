@@ -1,10 +1,12 @@
 import mongoose from 'mongoose';
+import { toSearchWords } from '../lib/searchWords.js';
 
 const userSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, unique: true },
     username: { type: String, required: true, unique: true },
     displayName: { type: String, required: true },
+    searchWords: { type: [String], select: false },
     // select: false means that queries leave it out unless they ask for it
     passwordHash: { type: String, required: true, select: false },
     bio: { type: String, default: '' },
@@ -20,5 +22,13 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+userSchema.index({ searchWords: 1 });
+
+userSchema.pre('save', function () {
+  if (this.isModified('username') || this.isModified('displayName')) {
+    this.searchWords = toSearchWords(this.username, this.displayName);
+  }
+});
 
 export const User = mongoose.model('User', userSchema);

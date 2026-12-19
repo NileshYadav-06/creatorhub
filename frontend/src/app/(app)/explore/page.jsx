@@ -1,3 +1,4 @@
+import DiscoverHeader from "@/components/feed/DiscoverHeader";
 import Feed from "@/components/feed/Feed";
 import SortTabs, { readSort } from "@/components/feed/SortTabs";
 import Button from "@/components/ui/Button";
@@ -10,11 +11,9 @@ export default async function ExplorePage({ searchParams }) {
 
   return (
     <>
-      <h1 className="text-[1.75rem] font-bold">Explore</h1>
-      <p className="mt-1 text-muted">Public posts from all communities and profiles.</p>
-      <div className="mb-6 mt-2 border-b border-line">
+      <DiscoverHeader active="explore">
         <SortTabs path="/explore" sort={sort} />
-      </div>
+      </DiscoverHeader>
       <Feed name="explore" sort={sort}>
         <EmptyState
           title="There are no public posts yet"
