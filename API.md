@@ -129,10 +129,11 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 
 | Method | Path | Access | Phase | Purpose |
 |---|---|---|---|---|
-| GET | `/conversations` | user | 8 | List with last message and unread count |
+| GET | `/conversations` | user | 8 | List, newest message first: `otherUser, canSend, isOnline, unreadCount, otherLastReadId, lastMessage` |
+| GET | `/conversations/unread-count` | user | 8 | `{ count }`: chats with unread messages |
 | POST | `/conversations` | user | 8 | `username` → existing or new chat. Phase 9: `name, usernames` |
 | GET | `/conversations/:id` | participant | 8 | Details |
-| GET | `/conversations/:id/messages` | participant | 8 | `?before=` older, `?after=` missed ones |
+| GET | `/conversations/:id/messages` | participant | 8 | `?before=` older ones, newest first. `?after=` missed ones, oldest first |
 | POST | `/conversations/:id/messages` | participant | 8 | `clientMessageId, text`. Used when the socket is not available |
 | PUT | `/conversations/:id/read` | participant | 8 | `messageId` |
 | PATCH | `/conversations/:id` | group admin | 9 (P1) | `name, imageId` |
@@ -164,7 +165,7 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 
 Actions: `remove_content`, `restore_content`, `ban_member`, `unban_member`, `mute_member`, `unmute_member`, `warn_user`, `suspend_user`, `unsuspend_user`.
 
-## 3. Socket events (Phase 8)
+## 3. Socket events
 
 Connect to `http://localhost:4100` with the session cookie (`withCredentials: true`). Without a valid session the connection is refused with the error `NOT_LOGGED_IN`. This part exists since Phase 2.
 
@@ -182,8 +183,8 @@ Server → browser.
 
 | Event | Payload | Who gets it |
 |---|---|---|
-| `receive_message` | message | Everyone in the conversation |
-| `message_seen` | `conversationId, userId, messageId` | The conversation |
+| `receive_message` | message | All tabs of both people |
+| `message_seen` | `conversationId, userId, messageId` | The open conversation, and the other tabs of the reader |
 | `typing_start` / `typing_stop` | `conversationId, userId` | The others |
 | `user_online` / `user_offline` | `userId` | People who share a conversation |
 | `notification` (Phase 9, P1) | notification | `user:<id>` |

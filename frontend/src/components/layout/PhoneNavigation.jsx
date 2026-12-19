@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import UnreadBadge from "@/components/messages/UnreadBadge";
 import Icon from "@/components/ui/Icon";
 import { getNavigationItems, isActivePage } from "@/lib/navigation";
 
@@ -30,7 +31,10 @@ export default function PhoneNavigation({ user }) {
               }`}
             >
               <span className={`rounded-full px-4 py-1.5 ${isActive ? "bg-primary-soft" : ""}`}>
+                <span className="relative">
                 <Icon name={icon} />
+                {href === "/messages" && <UnreadBadge />}
+              </span>
               </span>
             </Link>
           );

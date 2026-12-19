@@ -8,6 +8,7 @@ import authRoutes from './routes/auth.routes.js';
 import bookmarkRoutes from './routes/bookmark.routes.js';
 import commentRoutes from './routes/comment.routes.js';
 import communityRoutes from './routes/community.routes.js';
+import conversationRoutes from './routes/conversation.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import mediaRoutes from './routes/media.routes.js';
 import postRoutes from './routes/post.routes.js';
@@ -27,6 +28,7 @@ function createApiRouter() {
   api.use('/posts', postRoutes);
   api.use('/comments', commentRoutes);
   api.use('/bookmarks', bookmarkRoutes);
+  api.use('/conversations', conversationRoutes);
   api.use('/media', mediaRoutes);
   api.use(searchRoutes);
   return api;

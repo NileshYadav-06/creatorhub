@@ -1,3 +1,4 @@
+import SocketProvider from "@/components/messages/SocketProvider";
 import PhoneNavigation from "@/components/layout/PhoneNavigation";
 import PhoneTopBar from "@/components/layout/PhoneTopBar";
 import SideNavigation from "@/components/layout/SideNavigation";
@@ -8,7 +9,7 @@ import { getCurrentUser } from "@/lib/current-user";
 export default async function AppLayout({ children }) {
   const user = await getCurrentUser();
 
-  return (
+  const content = (
     <div className="mx-auto min-h-dvh max-w-6xl sm:flex">
       <PhoneTopBar user={user} />
       <SideNavigation user={user} />
@@ -18,4 +19,5 @@ export default async function AppLayout({ children }) {
       <PhoneNavigation user={user} />
     </div>
   );
+  return user ? <SocketProvider>{content}</SocketProvider> : content;
 }

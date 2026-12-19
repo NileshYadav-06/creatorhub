@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { api } from "./api";
 
 // For lists that load more on request. The first page comes from the server.
@@ -40,6 +40,15 @@ export function usePagedList(apiPath, firstPage, key) {
     setItems((current) => [...current, item]);
   }
 
+  // Replaces the beginning of the list with a newer version
+  const replaceFirst = useCallback(
+    (newItems) => {
+      const newKeys = new Set(newItems.map((item) => item[key]));
+      setItems((current) => [...newItems, ...current.filter((item) => !newKeys.has(item[key]))]);
+    },
+    [key],
+  );
+
   function removeItem(value) {
     setItems((current) => current.filter((item) => item[key] !== value));
   }
@@ -50,5 +59,5 @@ export function usePagedList(apiPath, firstPage, key) {
 
   const isEmpty = items.length === 0 && !nextCursor;
   const hasMore = nextCursor !== null;
-  return { items, isEmpty, hasMore, isLoading, error, loadMore, addFirst, addLast, removeItem, changeItem };
+  return { items, isEmpty, hasMore, isLoading, error, loadMore, addFirst, addLast, replaceFirst, removeItem, changeItem };
 }

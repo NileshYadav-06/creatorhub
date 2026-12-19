@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Button from "@/components/ui/Button";
+import UnreadBadge from "@/components/messages/UnreadBadge";
 import Icon from "@/components/ui/Icon";
 import { getNavigationItems, isActivePage } from "@/lib/navigation";
 import Logo from "./Logo";
@@ -32,7 +33,10 @@ export default function SideNavigation({ user }) {
                 isActive ? "bg-primary-soft font-semibold text-primary" : "hover:bg-primary-soft"
               }`}
             >
-              <Icon name={icon} />
+              <span className="relative">
+                <Icon name={icon} />
+                {href === "/messages" && <UnreadBadge />}
+              </span>
               <span className="sr-only lg:not-sr-only">{label}</span>
             </Link>
           );

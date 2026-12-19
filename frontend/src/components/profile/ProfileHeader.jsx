@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StartChatButton from "@/components/messages/StartChatButton";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import { getMediaUrl } from "@/lib/media";
@@ -30,6 +31,7 @@ export default function ProfileHeader({ profile }) {
           ) : (
             <>
               <BlockMenu username={username} displayName={displayName} />
+              <StartChatButton username={username} />
               <FollowButton username={username} displayName={displayName} initialIsFollowing={profile.isFollowing} />
             </>
           )}

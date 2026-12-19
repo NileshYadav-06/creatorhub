@@ -31,6 +31,8 @@ export const uploadLimiter = createLimiter({ limit: 60, keyGenerator: (req) => r
 
 export const postLimiter = createLimiter({ limit: 30, keyGenerator: (req) => req.user.id });
 
+export const startConversationLimiter = createLimiter({ limit: 30, keyGenerator: (req) => req.user.id });
+
 export const commentLimiter = createLimiter({ limit: 60, keyGenerator: (req) => req.user.id });
 
 // Likes and saved posts

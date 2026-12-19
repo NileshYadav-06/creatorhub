@@ -9,5 +9,7 @@ process.env.DATABASE_URL =
 // Uploads of the tests go into a new folder, which tests/helpers/database.js deletes
 process.env.STORAGE_FOLDER = path.join(os.tmpdir(), `creatorhub-test-${process.pid}`);
 
+process.env.OFFLINE_DELAY_MS = '150';
+
 // The fastest setting. Tests don't need passwords that are hard to crack.
 process.env.BCRYPT_COST = '4';

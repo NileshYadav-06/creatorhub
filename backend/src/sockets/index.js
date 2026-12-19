@@ -3,6 +3,12 @@ import { Server } from 'socket.io';
 import { env } from '../config/env.js';
 import { readSessionCookie } from '../lib/sessionCookie.js';
 import { findActiveSession } from '../services/auth.service.js';
+import { getChatPartnerIds } from '../services/conversation.service.js';
+import { emitTo, setIo, userRoom } from './emitter.js';
+import { registerMessageEvents } from './messageEvents.js';
+import { addConnection, isOnline, removeConnection } from './presence.js';
+
+const SESSION_CHECK_INTERVAL = 60_000;
 
 let io = null;
 
@@ -30,20 +36,57 @@ async function requireLogin(socket, next) {
   }
 }
 
+async function disconnectIfLoggedOut(socket) {
+  const session = await findActiveSession(socket.data.token).catch(() => null);
+  if (!session) {
+    socket.disconnect(true);
+  }
+}
+
+async function tellChatPartners(user, event) {
+  const partnerIds = await getChatPartnerIds(user);
+  if (partnerIds.length > 0) {
+    emitTo(partnerIds.map(userRoom), event, { userId: user.id });
+  }
+}
+
+function trackPresence(socket, user) {
+  const handleError = (err) => console.error('[error] presence:', err.name);
+
+  if (addConnection(user.id)) {
+    tellChatPartners(user, 'user_online').catch(handleError);
+  }
+  socket.on('disconnect', () => {
+    if (!removeConnection(user.id)) {
+      return;
+    }
+    // Wait a moment, because a page reload also closes the connection
+    setTimeout(() => {
+      if (!isOnline(user.id)) {
+        tellChatPartners(user, 'user_offline').catch(handleError);
+      }
+    }, env.offlineDelayMs).unref();
+  });
+}
+
 async function handleConnection(socket) {
-  const { token, session, user } = socket.data;
-  socket.join([`user:${user.id}`, `session:${session.id}`]);
+  const { session, user } = socket.data;
+  socket.join([userRoom(user.id), `session:${session.id}`]);
+  registerMessageEvents(socket);
+  trackPresence(socket, user);
 
   // A connection can stay open for days, so it has to end with its session
   const timer = setTimeout(() => socket.disconnect(true), session.expiresAt - Date.now());
-  socket.on('disconnect', () => clearTimeout(timer));
+  // Also notice a new password or a suspended account
+  const interval = setInterval(() => disconnectIfLoggedOut(socket), SESSION_CHECK_INTERVAL);
+  socket.on('disconnect', () => {
+    clearTimeout(timer);
+    clearInterval(interval);
+  });
 
   // A logout between the login check and joining the room would miss this
   // connection, so we look once more
-  const isStillLoggedIn = await findActiveSession(token).catch(() => null);
-  if (!isStillLoggedIn) {
-    socket.disconnect(true);
-  }
+  await disconnectIfLoggedOut(socket);
 }
 
 export function startSockets(httpServer) {
@@ -53,6 +96,7 @@ export function startSockets(httpServer) {
     maxHttpBufferSize: 100_000, // bytes per message
     serveClient: false,
   });
+  setIo(io);
   io.engine.use(cookieParser());
   io.use(requireLogin);
   io.on('connection', handleConnection);

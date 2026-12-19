@@ -1,6 +1,6 @@
 # PROGRESS.md — CreatorHub
 
-**Current phase:** Phase 7 is built and tested. Phase 8 (direct messages) is next, after the owner's approval.
+**Current phase:** Phase 8 is built and tested. Phase 9 (notifications and groups) is next, after the owner's approval.
 
 **Last updated:** 2026-12-20
 
@@ -16,7 +16,7 @@
 | 5 | Posts and media | Completed |
 | 6 | Feeds and interactions | Completed |
 | 7 | Search and discovery | Completed |
-| 8 | Direct messages | Not started |
+| 8 | Direct messages | Completed |
 | 9 | Notifications and groups | Not started |
 | 10 | Reports, moderation, privacy | Not started |
 | 11 | Quality | Not started |
@@ -61,10 +61,13 @@ List only things that are built and tested.
 | Comments with replies, editing, deleting | 2026-12-20 | Automated tests, also answering during deleting. Browser |
 | Search for people, communities and posts, with suggestions and recent searches | 2026-12-20 | Automated tests for privacy, Hindi, accents and special characters. Browser |
 | Trending posts and communities, today and this week | 2026-12-20 | Automated tests and browser |
+| Private messages: live, saved, history, unread number | 2026-12-20 | Automated tests and browser with two people |
+| Seen, typing and online status | 2026-12-20 | Automated tests and browser with two people |
+| Lost connection: missed messages are loaded, failed ones are sent again | 2026-12-20 | Automated tests. Browser with the server stopped and started |
 
-Automated tests: 138, all pass (`npm --prefix backend test`).
+Automated tests: 157, all pass (`npm --prefix backend test`).
 
-Messages and Notifications exist only as pages that say "This page isn't built yet".
+Notifications exist only as a page that says "This page isn't built yet".
 
 ## 3. Decisions
 
@@ -88,6 +91,8 @@ Messages and Notifications exist only as pages that say "This page isn't built y
 | B7 | Node.js stops uploads after 5 minutes, so 60 MB need about 1.6 Mbit/s | Low | Accepted. The limit protects the server against very slow connections |
 | B8 | Videos keep hidden data, for example the place where they were filmed | Medium | The form warns about it. Removing it needs ffmpeg (P1) |
 
+| B9 | Online status and the message speed limit are kept in memory, so only one API server can run | Low | Accepted. More servers would need Redis |
+
 ## 5. Moved P1 tasks
 
 None.
@@ -95,6 +100,7 @@ None.
 ## 6. Log
 
 - **2026-12-20** Read the PRD. Wrote the project docs in the style of `knowbase-ai`. Built Phase 1.
+- **2026-12-20** Built Phase 8.
 - **2026-12-20** Built Phase 7.
 - **2026-12-20** Built Phase 6.
 - **2026-12-20** Built Phase 5.

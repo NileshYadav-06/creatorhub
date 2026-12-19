@@ -113,7 +113,7 @@ Needs: approval of the decisions in `ARCHITECTURE.md` §12.
 - T9.1 `Notification`, `notify()`, calls from follow, like, comment, reply, membership, message.
 - T9.2 List, unread count, mark read.
 - T9.3 (P1) Live delivery.
-- T9.4 (P1) Group chats.
+- T9.4 (P1) Group chats. `type` and `participants` in `conversations` are prepared.
 
 **Accept:** PRD §6.13, §6.12. Tests: only own notifications, like–unlike–like gives one, none for own actions or blocked people, removed group member gets nothing.
 

@@ -131,8 +131,8 @@ Every collection has `_id`. `createdAt` / `updatedAt` are set by Mongoose in UTC
 | `comments` | postId, authorId, parentId?, text, replyCount, status (`published`, `removed`, `deleted`), editedAt | (postId, parentId, _id) · authorId |
 | `likes` | userId, postId | **U** (userId, postId) · postId |
 | `bookmarks` | userId, postId | **U** (userId, postId) · (userId, _id) · postId |
-| `conversations` | type (`direct`, `group`), directKey?, name?, participants[≤30] { userId, role, lastReadMessageId }, lastMessageAt, lastMessageId | **U** directKey (partial) · (participants.userId, lastMessageAt) |
-| `messages` | conversationId, senderId, clientMessageId, text, status | **U** (conversationId, senderId, clientMessageId) · (conversationId, _id) |
+| `conversations` | type (`direct`, later `group`), directKey, participants[≤30] { userId, lastReadMessageId, unreadCount }, lastMessageId, later name and role | **U** directKey · (participants.userId, lastMessageId) |
+| `messages` | conversationId, senderId, clientMessageId, text | **U** (conversationId, senderId, clientMessageId) · (conversationId, _id) |
 | `notifications` | recipientId, actorId, type, targetType, targetId, dedupeKey, readAt | **U** (recipientId, dedupeKey) · (recipientId, _id) · (recipientId, readAt) |
 | `reports` | reporterId, targetType, targetId, communityId?, reason, details, snapshot?, status (`open`, `resolved`, `dismissed`), handledBy | **U** (reporterId, targetType, targetId) while open · (communityId, status, _id) · (status, _id) |
 | `moderationActions` | actorId, communityId?, action, targetType, targetId, reason, reportId? | (communityId, _id) · (targetType, targetId) |
@@ -290,8 +290,10 @@ sequenceDiagram
 
 - **Saved before confirmed.** A message shows as sent only after MongoDB has it.
 - **No duplicates.** The browser creates `clientMessageId` (a UUID). If the answer gets lost and it sends again, the unique index finds the first one and returns it.
-- **Order** is by `_id`. IDs are created by our single server process, so they increase in the order of arrival.
-- **After a lost connection** the browser asks `GET /conversations/:id/messages?after=<last id>` and fills the gap.
+- **Order** is by `_id`. Saving a message first updates the conversation in the same transaction. So two messages at the same time wait for each other, and their IDs are always in the right order.
+- **Login:** every event checks the session again. An idle connection is checked once a minute, so a new password or a suspended account also ends it.
+- **REST as a second way:** if the socket is not connected or doesn't answer, the browser sends the message with `POST /conversations/:id/messages`. Both use the same service.
+- **After a lost connection** the browser asks `GET /conversations/:id/messages?after=<last id>`, fills the gap and sends messages again that failed.
 - **Presence** is counted in memory per open connection. A person is offline when the last tab has been closed for 10 seconds, so a reload doesn't flicker. Only people who share a conversation see it, and it resets with a server restart.
 - **Typing** is never saved and disappears by itself after 5 seconds.
 - **Leaving or being removed** takes the person's sockets out of the room immediately.
