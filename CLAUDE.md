@@ -57,7 +57,7 @@ Ports 3000 and 4000 belong to another project (`knowbase-ai`) on this computer. 
 - Pages that need a login go in `app/(app)/(private)`, and their path in the `matcher` of `proxy.js`.
 - Server components by default. Use `"use client"` only for state, effects or browser APIs.
 - Server components load data with `fetchFromApi()` from `lib/server-api.js`. It returns `null` for 404; then call `notFound()`.
-- Lists that load more use `usePagedList()` and `LoadMore`. Forms with pictures use `usePictureChanges()`.
+- Lists that load more use `usePagedList()` and `LoadMore`. Forms with pictures use `usePictureChanges()`. Buttons that change at once (like, save) use `useOptimisticToggle()`.
 - Use design tokens (`bg-surface`, `text-muted`), never raw hex colors or Tailwind's default palette.
 - Reuse `components/ui` before creating a component.
 
@@ -81,6 +81,8 @@ Every one of these has caused real leaks in real products:
 - Choices for communities exist twice: `backend/src/lib/communityOptions.js` and `frontend/src/lib/communities.js`. Change both.
 - Duplicates are prevented by unique indexes, not by "check first, then insert".
 - Counters (`likeCount`, `memberCount`, ...) change in the same transaction as the record they count.
+- Likes and comments change the post only through `changePostCounts()` in `lib/hotScore.js`.
+- A new way to sort or filter a list needs a matching index. Check it with `explain`, like in `tests/feeds.test.js`.
 - Lists use cursor pagination. No `skip`, and never an unlimited list.
 - No arrays that can grow without a limit inside a document.
 

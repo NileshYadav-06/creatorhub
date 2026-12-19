@@ -64,7 +64,8 @@ Sizes: 14 small, 16 body, 18 lead, 22 section, 28 page title, 28–52 landing he
 | `TextField` | Label, hint and error are connected for screen readers. An error replaces the hint |
 | `TextField isMultiline` | For longer texts |
 | `SelectField` | A list of choices. Same frame as `TextField` (`Field`) |
-| `LoadMore` | "Show more" at the end of a list from `usePagedList` |
+| `LoadMore` | "Show more" at the end of a list from `usePagedList`. With `isAutomatic` it loads by itself near the end |
+| `LinkTabs` | A few links where one is the current one |
 | `PasswordField` | `TextField` with a button that shows the password |
 | `Avatar` | Image, or initials |
 | `CommunityTab` | The colored tab |

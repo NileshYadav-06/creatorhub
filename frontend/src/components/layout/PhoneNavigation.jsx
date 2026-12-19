@@ -16,8 +16,9 @@ export default function PhoneNavigation({ user }) {
     >
       {getNavigationItems(user)
         .filter((item) => item.onPhone)
-        .map(({ href, label, icon }) => {
-          const isActive = isActivePage(pathname, href);
+        .map((item) => {
+          const { href, label, icon } = item;
+          const isActive = isActivePage(pathname, item);
           return (
             <Link
               key={href}

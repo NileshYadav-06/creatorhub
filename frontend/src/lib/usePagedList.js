@@ -30,6 +30,16 @@ export function usePagedList(apiPath, firstPage, key) {
     }
   }
 
+  // For something that was just written here. A later page may contain it again, and
+  // loadMore then leaves it out.
+  function addFirst(item) {
+    setItems((current) => [item, ...current]);
+  }
+
+  function addLast(item) {
+    setItems((current) => [...current, item]);
+  }
+
   function removeItem(value) {
     setItems((current) => current.filter((item) => item[key] !== value));
   }
@@ -39,5 +49,6 @@ export function usePagedList(apiPath, firstPage, key) {
   }
 
   const isEmpty = items.length === 0 && !nextCursor;
-  return { items, isEmpty, hasMore: nextCursor !== null, isLoading, error, loadMore, removeItem, changeItem };
+  const hasMore = nextCursor !== null;
+  return { items, isEmpty, hasMore, isLoading, error, loadMore, addFirst, addLast, removeItem, changeItem };
 }

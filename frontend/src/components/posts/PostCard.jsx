@@ -4,6 +4,7 @@ import CommunityTab from "@/components/ui/CommunityTab";
 import Icon from "@/components/ui/Icon";
 import RelativeTime from "@/components/ui/RelativeTime";
 import { getMediaUrl } from "@/lib/media";
+import PostActions from "./PostActions";
 import PostMedia from "./PostMedia";
 import PostMenu from "./PostMenu";
 
@@ -85,6 +86,7 @@ export default function PostCard({ post, isFull = false, hideCommunity = false, 
             ))}
           </ul>
         )}
+        <PostActions post={post} />
       </div>
     </article>
   );

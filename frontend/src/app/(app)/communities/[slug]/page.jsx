@@ -1,3 +1,4 @@
+import SortTabs, { readSort } from "@/components/feed/SortTabs";
 import PostList from "@/components/posts/PostList";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
@@ -9,7 +10,7 @@ export async function generateMetadata({ params }) {
   return { title: name, description };
 }
 
-export default async function CommunityPage({ params }) {
+export default async function CommunityPage({ params, searchParams }) {
   const community = await getCommunity((await params).slug);
 
   if (!community.canSeeInside) {
@@ -24,7 +25,8 @@ export default async function CommunityPage({ params }) {
   }
 
   const { slug, status, membership } = community;
-  const apiPath = `${getCommunityPath(slug)}/posts`;
+  const sort = readSort(await searchParams, "latest");
+  const apiPath = `${getCommunityPath(slug)}/posts?sort=${sort}`;
   const firstPage = await fetchFromApi(apiPath);
   const canWrite = membership?.status === "active" && status === "active";
 
@@ -36,7 +38,12 @@ export default async function CommunityPage({ params }) {
         </h2>
         {canWrite && <Button href={`/create?community=${slug}`}>New post</Button>}
       </div>
-      <PostList apiPath={apiPath} firstPage={firstPage} hideCommunity>
+      {community.postCount > 1 && (
+        <div className="-mt-2 mb-5">
+          <SortTabs path={`/communities/${slug}`} sort={sort} />
+        </div>
+      )}
+      <PostList key={apiPath} apiPath={apiPath} firstPage={firstPage} hideCommunity isAutomatic>
         <EmptyState
           headingLevel="h3"
           title="No posts yet"

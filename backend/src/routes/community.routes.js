@@ -5,6 +5,7 @@ import { createCommunityLimiter, socialLimiter } from '../middleware/rateLimits.
 import { optionalAuth, requireAuth } from '../middleware/requireAuth.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
 import { pageSchema } from '../schemas/common.schema.js';
+import { latestFirstSchema } from '../schemas/feed.schema.js';
 import {
   changeRoleSchema,
   createCommunitySchema,
@@ -29,7 +30,7 @@ router.delete('/:slug/archive', requireAuth, community.reopen);
 router.put('/:slug/membership', requireAuth, socialLimiter, community.join);
 router.delete('/:slug/membership', requireAuth, socialLimiter, community.leave);
 
-router.get('/:slug/posts', optionalAuth, validateQuery(pageSchema), showCommunityPosts);
+router.get('/:slug/posts', optionalAuth, validateQuery(latestFirstSchema), showCommunityPosts);
 router.get('/:slug/members', optionalAuth, validateQuery(listMembersSchema), community.showMembers);
 router.patch('/:slug/members/:username', requireAuth, validateBody(changeRoleSchema), community.setRole);
 router.get('/:slug/requests', requireAuth, validateQuery(pageSchema), community.showRequests);

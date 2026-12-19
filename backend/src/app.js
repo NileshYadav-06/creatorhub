@@ -5,6 +5,8 @@ import { checkOrigin } from './middleware/checkOrigin.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { requireDatabase } from './middleware/requireDatabase.js';
 import authRoutes from './routes/auth.routes.js';
+import bookmarkRoutes from './routes/bookmark.routes.js';
+import commentRoutes from './routes/comment.routes.js';
 import communityRoutes from './routes/community.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import mediaRoutes from './routes/media.routes.js';
@@ -22,6 +24,8 @@ function createApiRouter() {
   api.use('/users', userRoutes);
   api.use('/communities', communityRoutes);
   api.use('/posts', postRoutes);
+  api.use('/comments', commentRoutes);
+  api.use('/bookmarks', bookmarkRoutes);
   api.use('/media', mediaRoutes);
   return api;
 }

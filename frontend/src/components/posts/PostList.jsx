@@ -4,8 +4,9 @@ import LoadMore from "@/components/ui/LoadMore";
 import { usePagedList } from "@/lib/usePagedList";
 import PostCard from "./PostCard";
 
-// "children" is shown when the list is empty
-export default function PostList({ apiPath, firstPage, hideCommunity, children }) {
+// "children" is shown when the list is empty. "isAutomatic" loads more while people
+// scroll down, for lists that fill a page alone.
+export default function PostList({ apiPath, firstPage, hideCommunity, isAutomatic, children }) {
   const list = usePagedList(apiPath, firstPage, "id");
 
   if (list.isEmpty) {
@@ -20,7 +21,7 @@ export default function PostList({ apiPath, firstPage, hideCommunity, children }
           </li>
         ))}
       </ul>
-      <LoadMore list={list} />
+      <LoadMore list={list} isAutomatic={isAutomatic} />
     </>
   );
 }

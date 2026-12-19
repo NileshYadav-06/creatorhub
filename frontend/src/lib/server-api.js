@@ -13,7 +13,7 @@ export async function fetchFromApi(path) {
     headers: token ? { Cookie: `${SESSION_COOKIE}=${token}` } : {},
     cache: "no-store",
   });
-  if (response.status === 401 || response.status === 404) {
+  if ([401, 403, 404].includes(response.status)) {
     return null;
   }
   if (!response.ok) {

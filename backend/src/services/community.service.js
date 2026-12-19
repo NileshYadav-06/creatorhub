@@ -2,8 +2,11 @@ import mongoose from 'mongoose';
 import { toCommunity, toCommunityPreview } from '../lib/communityFields.js';
 import { AppError } from '../lib/errors.js';
 import { findPage } from '../lib/page.js';
+import { Bookmark } from '../models/Bookmark.js';
+import { Comment } from '../models/Comment.js';
 import { Community } from '../models/Community.js';
 import { CommunityMember } from '../models/CommunityMember.js';
+import { Like } from '../models/Like.js';
 import { Media } from '../models/Media.js';
 import { Post } from '../models/Post.js';
 import { canManage, canModerate, canSeeInside } from '../policies/communities.js';
@@ -121,6 +124,9 @@ export async function deleteCommunity(slug, viewer, confirmName) {
     usedMedia = { $or: [{ postId: { $in: postIds } }, { _id: { $in: pictureIds } }] };
 
     await Media.updateMany(usedMedia, { status: 'deleting' });
+    for (const Model of [Like, Bookmark, Comment]) {
+      await Model.deleteMany({ postId: { $in: postIds } });
+    }
     await Post.deleteMany({ communityId: community._id });
     await CommunityMember.deleteMany({ communityId: community._id });
     await Community.deleteOne({ _id: community._id });

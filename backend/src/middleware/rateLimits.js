@@ -33,6 +33,11 @@ export const uploadLimiter = createLimiter({ limit: 60, keyGenerator: (req) => r
 
 export const postLimiter = createLimiter({ limit: 30, keyGenerator: (req) => req.user.id });
 
+export const commentLimiter = createLimiter({ limit: 60, keyGenerator: (req) => req.user.id });
+
+// Likes and saved posts
+export const interactionLimiter = createLimiter({ limit: 300, keyGenerator: (req) => req.user.id });
+
 export const createCommunityLimiter = createLimiter({ limit: 10, keyGenerator: (req) => req.user.id });
 
 // Following, blocking, joining: nobody can annoy thousands of people with a script

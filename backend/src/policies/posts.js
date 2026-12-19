@@ -38,3 +38,21 @@ export async function visiblePostsFilter(viewer) {
     ],
   };
 }
+
+// Authors who have left a private community still see their own post there, but the
+// comments are by the members and for the members
+export function canReadComments(post, membership) {
+  return post.visibility === 'public' || membership?.status === 'active';
+}
+
+// Like and comment. In a public community everyone can, without joining.
+// "community" is undefined or null for posts on a profile.
+export function canInteract(community, membership) {
+  if (!community) {
+    return true;
+  }
+  if (community.status === 'archived') {
+    return false;
+  }
+  return community.visibility === 'public' ? membership?.status !== 'banned' : membership?.status === 'active';
+}

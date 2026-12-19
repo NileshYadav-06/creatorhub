@@ -2,9 +2,12 @@ import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 // The models register themselves in Mongoose when they are loaded
 import '../models/Block.js';
+import '../models/Bookmark.js';
+import '../models/Comment.js';
 import '../models/Community.js';
 import '../models/CommunityMember.js';
 import '../models/Follow.js';
+import '../models/Like.js';
 import '../models/Media.js';
 import '../models/Post.js';
 import '../models/Session.js';

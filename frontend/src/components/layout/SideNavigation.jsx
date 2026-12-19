@@ -19,8 +19,9 @@ export default function SideNavigation({ user }) {
         <Logo compact />
       </div>
       <nav aria-label="Main" className="mt-6 flex flex-col gap-1">
-        {getNavigationItems(user).map(({ href, label, icon }) => {
-          const isActive = isActivePage(pathname, href);
+        {getNavigationItems(user).map((item) => {
+          const { href, label, icon } = item;
+          const isActive = isActivePage(pathname, item);
           return (
             <Link
               key={href}

@@ -1,7 +1,7 @@
 // The main pages of the app. The side navigation shows all of them,
 // the bar at the bottom on phones only those with "onPhone".
 const navigationItems = [
-  { href: "/home", label: "Home", icon: "home", onPhone: true, needsLogin: true },
+  { href: "/home", alsoActiveOn: "/following", label: "Home", icon: "home", onPhone: true, needsLogin: true },
   { href: "/explore", label: "Explore", icon: "compass", onPhone: true },
   { href: "/communities", label: "Communities", icon: "people", onPhone: true },
   { href: "/messages", label: "Messages", icon: "message", onPhone: true, needsLogin: true },
@@ -14,6 +14,6 @@ export function getNavigationItems(user) {
 }
 
 // "/communities/film" belongs to "/communities", but "/homepage" not to "/home"
-export function isActivePage(pathname, href) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+export function isActivePage(pathname, { href, alsoActiveOn }) {
+  return pathname === href || pathname === alsoActiveOn || pathname.startsWith(`${href}/`);
 }

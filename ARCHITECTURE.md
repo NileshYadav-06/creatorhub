@@ -126,9 +126,9 @@ Every collection has `_id`. `createdAt` / `updatedAt` are set by Mongoose in UTC
 | `blocks` | blockerId, blockedId | **U** (blockerId, blockedId) · (blockerId, _id) · blockedId |
 | `communities` | name, slug, description, category, hue, visibility (`public`, `private`), rules[≤15], ownerId, avatarId, coverId, memberCount, postCount, status (`active`, `archived`) | **U** slug · ownerId · (status, memberCount, _id) · (status, _id) |
 | `communityMembers` | communityId, userId, role (`member`, `moderator`, `owner`), status (`pending`, `active`, `banned`), later mutedUntil | **U** (communityId, userId) · (userId, status, _id) · (communityId, status, _id) |
-| `posts` | authorId, communityId?, type (`text`, `image`, `video`), text, tags[≤5], media[≤4] { _id, kind, altText, width, height }, visibility (`public`, `community`), status (`published`, `removed`, `deleted`), editedAt, later likeCount, commentCount, hotScore | (communityId, status, _id) · (authorId, status, _id) · later (visibility, status, _id) · (visibility, status, hotScore, _id) · text(text, tags) |
+| `posts` | authorId, communityId?, type (`text`, `image`, `video`), text, tags[≤5], media[≤4] { _id, kind, altText, width, height }, visibility (`public`, `community`), status (`published`, `removed`, `deleted`), editedAt, likeCount, commentCount, hotScore | (communityId, status, _id) · (authorId, status, _id) · (visibility, status, _id) · the same three with hotScore · (status, hotScore, _id) · later text(text, tags) |
 | `media` ⁺ | ownerId, kind (`image`, `video`), mimeType, sizeBytes, storageKey, purpose (`avatar`, `cover`, `post`), communityId?, postId?, status (`temporary`, `attached`, `deleting`) | **U** storageKey · ownerId · postId · (status, updatedAt) |
-| `comments` | postId, authorId, parentId?, text, replyCount, status | (postId, parentId, _id) · authorId |
+| `comments` | postId, authorId, parentId?, text, replyCount, status (`published`, `removed`, `deleted`), editedAt | (postId, parentId, _id) · authorId |
 | `likes` | userId, postId | **U** (userId, postId) · postId |
 | `bookmarks` | userId, postId | **U** (userId, postId) · (userId, _id) · postId |
 | `conversations` | type (`direct`, `group`), directKey?, name?, participants[≤30] { userId, role, lastReadMessageId }, lastMessageAt, lastMessageId | **U** directKey (partial) · (participants.userId, lastMessageAt) |
@@ -158,8 +158,8 @@ Every collection has `_id`. `createdAt` / `updatedAt` are set by Mongoose in UTC
 
 | What | What happens |
 |---|---|
-| Post | Text, tags and files are removed, status `deleted`. Only an empty record stays for its comments and reports. Likes and bookmarks are deleted. The link shows "This post isn't available", the same as for a private post |
-| Comment with replies | Stays as "Comment deleted", so the replies keep their place |
+| Post | Text, tags and files are removed, status `deleted`. Only an empty record stays for its comments and reports. Likes and bookmarks are deleted in the same transaction. The link shows "This post isn't available", the same as for a private post |
+| Comment with replies | Its text is removed and it shows "This comment is no longer there", so the replies keep their place. It disappears with its last reply |
 | Comment without replies | Deleted |
 | Removed by a moderator | Status `removed`. Hidden, but can be restored |
 | Community | Archived: read-only and hidden from discovery. The owner can delete it for good after typing its name, with all its posts and files |
@@ -194,7 +194,13 @@ All must be true:
 3. It has no community, or the community is public, or the viewer is an active member.
 4. The viewer is not banned from the community.
 
-Authors always see their own posts, also after leaving a private community. So they can still delete them. (Comments of others on such a post need their own check in Phase 6.)
+Authors always see their own posts, also after leaving a private community. So they can still delete them. They can't read the comments there any more, because those are by the members and for the members (`canReadComments`).
+
+### Liking and commenting
+
+Everyone who sees a public post can like and comment, without joining. In a private community only members can. Not in an archived community, and never between people who blocked each other: moderators see posts of people who blocked them, but can't answer them. Taking back a like and deleting an own comment is always possible. See `canInteract` and `findPostToAnswer`.
+
+There is one level of replies. An answer to a reply starts with `@name`. A deeper tree is hard to read, above all on phones.
 
 The rule exists only once, as a database filter (`visiblePostsFilter` in `policies/posts.js`). Lists, single posts and the files of posts all use it, through `services/postVisibility.service.js`. Two versions, one for lists and one for single posts, could drift apart. The status of the author is checked when the authors are loaded, so a page can have fewer posts than asked for.
 
@@ -228,9 +234,9 @@ In a shared community or group chat, both stay. Their messages are collapsed for
 | Feed | Contains | Sorting |
 |---|---|---|
 | Home | Own posts + followed people + joined communities | Latest (default) or popular |
-| Following | Followed people | Latest |
+| Following | Followed people | Latest (default) or popular |
 | Community | One community | Latest or popular |
-| Explore | All public posts | Popular (default) or latest |
+| Explore | All public posts, except in archived communities | Popular (default) or latest |
 
 Feeds are built when they are read ("fan-out on read"): one query with `$in`. Copying every post into every follower's feed is only worth it at a much bigger scale.
 
@@ -238,7 +244,9 @@ Feeds are built when they are read ("fan-out on read"): one query with `$in`. Co
 
 `hotScore = log10(max(1, likes + 2 × comments)) + createdAtSeconds / 45000`
 
-In words: ten times more engagement is worth the same as being 12.5 hours newer. Comments count double because they take more effort. New posts slowly overtake old ones without any background job, because only the creation time is used, never "now".
+In words: ten times more engagement is worth the same as being 12.5 hours newer. Comments count double because they take more effort. New posts slowly overtake old ones without any background job, because only the creation time is used, never "now". The counts and the score change in one step (`lib/hotScore.js`), so they always fit together.
+
+**Speed**, measured with 50,000 posts: every feed needs less than 10 ms, also for someone who follows 1,500 people and is in 150 communities. Before the index (status, hotScore, _id) existed, "popular" needed 362 ms for that person, because MongoDB collected all 50,000 posts and sorted them. A test with 3,000 posts watches this. It could get slow for someone who follows many people who all stopped posting long ago: then MongoDB walks through many newer posts of others.
 
 **Trending (P1)** counts likes and comments from the last 24 hours or 7 days, only on public content.
 

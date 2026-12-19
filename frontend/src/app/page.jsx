@@ -52,7 +52,7 @@ export default function LandingPage() {
                 Look around
               </Button>
             </div>
-            <p className="mt-4 text-sm text-muted">Still being built. Profiles, communities and posts work, feeds and messages come next.</p>
+            <p className="mt-4 text-sm text-muted">Still being built. Profiles, communities, posts and feeds work. Search and messages come next.</p>
           </div>
           <CommunityDrawer />
         </section>

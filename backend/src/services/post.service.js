@@ -1,60 +1,26 @@
 import mongoose from 'mongoose';
 import { AppError } from '../lib/errors.js';
-import { toUserPreview } from '../lib/userFields.js';
+import { getStartScore } from '../lib/hotScore.js';
+import { Bookmark } from '../models/Bookmark.js';
 import { Community } from '../models/Community.js';
 import { CommunityMember } from '../models/CommunityMember.js';
+import { Like } from '../models/Like.js';
 import { Media } from '../models/Media.js';
 import { Post } from '../models/Post.js';
 import { canSeeInside } from '../policies/communities.js';
 import { checkNotArchived, findCommunity } from './community.service.js';
 import { attachToPost, removeDeletingMedia } from './media.service.js';
-import { findVisiblePost, findVisiblePosts } from './postVisibility.service.js';
+import { toPostPage, toPosts } from './postView.service.js';
+import { createPostNotFoundError, findVisiblePost, findVisiblePosts } from './postVisibility.service.js';
 import { findVisibleUser } from './user.service.js';
-
-function createNotFoundError() {
-  return new AppError(404, 'NOT_FOUND', "This post isn't available.");
-}
-
-// What the browser gets. Every field is listed on purpose, so a new private
-// field never gets out by accident.
-function toPost(post, author, community, viewer) {
-  return {
-    id: String(post._id),
-    type: post.type,
-    text: post.text,
-    tags: post.tags,
-    media: post.media.map(({ _id, kind, altText, width, height }) => ({ id: String(_id), kind, altText, width, height })),
-    author: toUserPreview(author),
-    community: community && { slug: community.slug, name: community.name, hue: community.hue },
-    visibility: post.visibility,
-    createdAt: post.createdAt,
-    editedAt: post.editedAt,
-    isOwn: Boolean(viewer?._id.equals(post.authorId)),
-  };
-}
-
-// Adds the communities, with one query for the whole page
-async function toPostPage({ posts, authorsById, nextCursor }, viewer) {
-  const ids = posts.map((post) => post.communityId).filter(Boolean);
-  const communities = await Community.find({ _id: ids }).lean();
-  const communitiesById = new Map(communities.map((community) => [String(community._id), community]));
-
-  return {
-    items: posts.map((post) =>
-      toPost(post, authorsById.get(String(post.authorId)), communitiesById.get(String(post.communityId)) ?? null, viewer),
-    ),
-    nextCursor,
-  };
-}
 
 export async function getPost(id, viewer) {
   const found = await findVisiblePost(id, viewer);
   if (!found) {
-    throw createNotFoundError();
+    throw createPostNotFoundError();
   }
-  const { post, author } = found;
-  const community = post.communityId && (await Community.findById(post.communityId).lean());
-  return toPost(post, author, community, viewer);
+  const [post] = await toPosts([found.post], found.authorsById, viewer);
+  return post;
 }
 
 export async function listUserPosts(username, viewer, page) {
@@ -105,8 +71,9 @@ export async function createPost(author, { communitySlug, text, tags, media }) {
     checkNotEmpty('text', text);
   }
 
-  const post = await mongoose.connection.transaction(async () => {
-    const postId = new mongoose.Types.ObjectId();
+  const postId = new mongoose.Types.ObjectId();
+  const createdAt = new Date();
+  await mongoose.connection.transaction(async () => {
     const files = await attachToPost(
       media.map((item) => item.id),
       author._id,
@@ -127,8 +94,10 @@ export async function createPost(author, { communitySlug, text, tags, media }) {
       }
     }
 
-    return Post.create({
+    await Post.create({
       _id: postId,
+      createdAt,
+      hotScore: getStartScore(createdAt),
       authorId: author._id,
       communityId: community?._id ?? null,
       type,
@@ -144,14 +113,14 @@ export async function createPost(author, { communitySlug, text, tags, media }) {
       visibility: community?.visibility === 'private' ? 'community' : 'public',
     });
   });
-  return toPost(post, author, community, author);
+  return getPost(String(postId), author);
 }
 
 // Someone else's post: 403 if they can see it, 404 if they can't
 async function findOwnPost(id, person) {
   const found = await findVisiblePost(id, person);
   if (!found) {
-    throw createNotFoundError();
+    throw createPostNotFoundError();
   }
   if (!person._id.equals(found.post.authorId)) {
     throw new AppError(403, 'FORBIDDEN', 'You can only change your own posts.');
@@ -181,7 +150,7 @@ export async function updatePost(id, person, changes) {
   // The condition makes sure that a post which was deleted a moment ago stays deleted
   const { matchedCount } = await Post.updateOne({ _id: post._id, status: 'published' }, values);
   if (matchedCount === 0) {
-    throw createNotFoundError();
+    throw createPostNotFoundError();
   }
   return getPost(id, person);
 }
@@ -198,8 +167,10 @@ export async function deletePost(id, person) {
       { status: 'deleted', text: '', tags: [], media: [] },
     );
     if (matchedCount === 0) {
-      throw createNotFoundError();
+      throw createPostNotFoundError();
     }
+    await Like.deleteMany({ postId: post._id });
+    await Bookmark.deleteMany({ postId: post._id });
     await Media.updateMany({ _id: mediaIds }, { status: 'deleting' });
     if (post.communityId) {
       await Community.updateOne({ _id: post.communityId }, { $inc: { postCount: -1 } });

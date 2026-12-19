@@ -89,7 +89,7 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 | GET | `/communities/:slug/requests` | moderator | 4 | Open requests |
 | POST | `/communities/:slug/requests/:username` | moderator | 4 | `decision: approve\|reject` → 204 |
 | PATCH | `/communities/:slug/members/:username` | owner | 4 | `role: member\|moderator` → 204 |
-| GET | `/communities/:slug/posts` | public, private: member | 5 | List, newest first. Phase 6 adds `?sort=latest\|popular` |
+| GET | `/communities/:slug/posts` | public, private: member | 5 | List. `?sort=latest\|popular` |
 
 ### Media and posts
 
@@ -99,7 +99,7 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 | GET | `/media/:id` | like its post or profile | 3 | The file, supports ranges |
 | DELETE | `/media/:id` | owner | 5 | Only while unused → 204 |
 | POST | `/posts` | user, in a community: member | 5 | `text, communitySlug?, media: [{ id, altText, width, height }], tags` → 201. Text can be empty with media. 30 in 15 minutes |
-| GET | `/posts/:id` | by visibility | 5 | Post |
+| GET | `/posts/:id` | by visibility | 5 | Post with `likeCount, commentCount, isOwn, isLiked, isBookmarked, canInteract` |
 | PATCH | `/posts/:id` | author | 5 | `text, tags, media: [{ id, altText }]`, all optional. In a community only while being a member |
 | DELETE | `/posts/:id` | author | 5 | → 204. Always possible, also after leaving the community |
 
@@ -108,14 +108,14 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 | Method | Path | Access | Phase | Purpose |
 |---|---|---|---|---|
 | GET | `/posts/feed/home` | user | 6 | `?sort=latest\|popular` |
-| GET | `/posts/feed/following` | user | 6 | Latest |
+| GET | `/posts/feed/following` | user | 6 | `?sort=latest\|popular` |
 | GET | `/posts/feed/explore` | public | 6 | `?sort=popular\|latest` |
-| PUT / DELETE | `/posts/:id/likes` | user | 6 | → `{ isLiked, likeCount }` |
-| GET | `/posts/:id/comments` | by visibility | 6 | First level, `?parentId=` for replies |
-| POST | `/posts/:id/comments` | user | 6 | `text, parentId?` |
-| PATCH / DELETE | `/comments/:id` | author | 6 | Edit / delete |
-| GET | `/bookmarks` | user | 6 | Own list |
-| PUT / DELETE | `/bookmarks/:postId` | user | 6 | Save / remove |
+| PUT / DELETE | `/posts/:id/likes` | user | 6 | → `{ isLiked, likeCount }`. With bookmarks 300 in 15 minutes |
+| GET | `/posts/:id/comments` | by visibility | 6 | First level, newest first. `?parentId=` for replies, oldest first. Deleted ones with replies have only `isGone: true` |
+| POST | `/posts/:id/comments` | user | 6 | `text, parentId?` → 201. `parentId` must be of the first level. 60 in 15 minutes |
+| PATCH / DELETE | `/comments/:id` | author | 6 | `text` → comment / 204 |
+| GET | `/bookmarks` | user | 6 | Own list, last saved first |
+| PUT / DELETE | `/bookmarks/:postId` | user | 6 | Save / remove → `{ isBookmarked }` |
 
 ### Search and trending
 

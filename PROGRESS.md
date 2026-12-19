@@ -1,6 +1,6 @@
 # PROGRESS.md — CreatorHub
 
-**Current phase:** Phase 5 is built and tested. Phase 6 (feeds and interactions) is next, after the owner's approval.
+**Current phase:** Phase 6 is built and tested. Phase 7 (search and discovery) is next, after the owner's approval.
 
 **Last updated:** 2026-12-20
 
@@ -14,7 +14,7 @@
 | 3 | Profiles and social graph | Completed |
 | 4 | Communities | Completed |
 | 5 | Posts and media | Completed |
-| 6 | Feeds and interactions | Not started |
+| 6 | Feeds and interactions | Completed |
 | 7 | Search and discovery | Not started |
 | 8 | Direct messages | Not started |
 | 9 | Notifications and groups | Not started |
@@ -55,10 +55,14 @@ List only things that are built and tested.
 | Who sees a post: one rule for posts, lists and files | 2026-12-20 | Automated tests: 13 kinds of viewers, 3 places, every way to reach a post |
 | Large uploads through the Next.js proxy | 2026-12-20 | 50 MB, fast and slowly in 42 seconds. 61 MB is refused |
 | Cleanup of unused files | 2026-12-20 | Automated tests, also publishing during the cleanup |
+| Feeds: home, following, explore, and sorting by latest or popular | 2026-12-20 | Automated tests for content, privacy and paging. Browser |
+| Speed of the feeds | 2026-12-20 | Measured with 50,000 posts: under 10 ms. Found and fixed a missing index (362 ms) |
+| Likes and saved posts | 2026-12-20 | Automated tests, also many at the same moment and during deleting. Browser |
+| Comments with replies, editing, deleting | 2026-12-20 | Automated tests, also answering during deleting. Browser |
 
-Automated tests: 105, all pass (`npm --prefix backend test`).
+Automated tests: 128, all pass (`npm --prefix backend test`).
 
-Home, Explore, Messages, Notifications and Saved exist only as pages that say "This page isn't built yet".
+Messages and Notifications exist only as pages that say "This page isn't built yet".
 
 ## 3. Decisions
 
@@ -89,6 +93,7 @@ None.
 ## 6. Log
 
 - **2026-12-20** Read the PRD. Wrote the project docs in the style of `knowbase-ai`. Built Phase 1.
+- **2026-12-20** Built Phase 6.
 - **2026-12-20** Built Phase 5.
 - **2026-12-20** Built Phase 4.
 - **2026-12-20** First commit on GitHub with Phases 1 to 3.
