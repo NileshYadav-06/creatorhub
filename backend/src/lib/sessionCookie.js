@@ -1,8 +1,6 @@
 import { env } from '../config/env.js';
 
-// Cookies on localhost are shared between ports, so a general name like
-// "session" could collide with another project. frontend/src/lib/session.js
-// uses the same name.
+// Also used in frontend/src/lib/session.js
 const COOKIE_NAME = 'creatorhub_session';
 
 const cookieOptions = {

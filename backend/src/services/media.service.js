@@ -76,9 +76,8 @@ async function attachPicture(mediaId, uploaderId, purpose, communityId) {
   }
 }
 
-// Changes avatarId and coverId of "target", a user or a community. Call it inside
-// a transaction. Returns the ids of the old pictures. Files can't be part of a
-// transaction, so give them to removeDeletingMedia after it has succeeded.
+// Replaces the avatar or cover of a user or community. Run it inside a transaction.
+// Returns the ids of the old pictures, so they can be deleted afterwards.
 export async function swapPictures(target, changes, { uploaderId, communityId = null }) {
   const replacedIds = [];
   for (const purpose of ['avatar', 'cover']) {
@@ -99,9 +98,7 @@ export async function swapPictures(target, changes, { uploaderId, communityId = 
   return replacedIds;
 }
 
-// Marks the files of a new post as used. Call it inside the transaction that
-// creates the post: then there is never a post without its files, and a file is
-// never used by two posts. Returns the files in the order of "ids".
+// Connects uploaded files to a new post. Run it inside a transaction.
 export async function attachToPost(ids, authorId, postId) {
   const conditions = { _id: ids, ownerId: authorId, purpose: 'post', status: 'temporary' };
   const files = await Media.find(conditions);

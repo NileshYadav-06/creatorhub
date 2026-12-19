@@ -10,9 +10,7 @@ const MAX_AGE = 24 * HOUR;
 export async function cleanUpMedia(now = Date.now()) {
   const oldest = new Date(now - MAX_AGE);
 
-  // First the status, then the file. If someone publishes a post with the file at
-  // this moment, only one of the two can change the status, so a file that is used
-  // is never deleted.
+  // Change the status first, so a file that is being published right now is not deleted
   await Media.updateMany({ status: 'temporary', updatedAt: { $lt: oldest } }, { status: 'deleting' });
   await removeDeletingMedia();
 

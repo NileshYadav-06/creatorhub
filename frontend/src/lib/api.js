@@ -58,9 +58,7 @@ async function sendRequest(method, path, body) {
   return data;
 }
 
-// Like api.post with a file, but tells how far it is: onProgress gets a number
-// from 0 to 1. fetch can't do that, so this uses the older XMLHttpRequest.
-// "signal" (from an AbortController) stops the upload.
+// Uses XMLHttpRequest, because fetch has no upload progress
 function uploadWithProgress(path, form, { onProgress, signal }) {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();

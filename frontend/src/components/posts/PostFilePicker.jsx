@@ -4,9 +4,7 @@ import { useId, useState } from "react";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 
-// Choose or drop files, see how far the upload is, and describe them.
-// "postFiles" comes from usePostFiles. The descriptions are normal form fields
-// with the name "alt-<key>".
+// Choose files, show the upload progress and add descriptions
 export default function PostFilePicker({ postFiles, error }) {
   const id = useId();
   const [isDragging, setIsDragging] = useState(false);

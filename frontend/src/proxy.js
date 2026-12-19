@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/session";
 
-// Next.js runs this before the pages in "matcher" below.
-//
-// It only makes things comfortable: visitors go straight to the login page, and
-// people who are logged in skip the landing page. It sees that there is a cookie,
-// but not whether it is valid. The real check always happens in Express.
+// Redirects based on the session cookie. The real login check happens in the backend.
 export function proxy(request) {
   const { pathname, search } = request.nextUrl;
   const hasCookie = request.cookies.has(SESSION_COOKIE);

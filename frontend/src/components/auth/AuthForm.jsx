@@ -37,9 +37,7 @@ export default function AuthForm({ apiPath, nextPath, submitLabel, children }) {
   }
 
   return (
-    // method="post": if someone submits before JavaScript is ready, the
-    // password must not end up in the address bar.
-    // noValidate: the server checks the fields, so all messages look the same.
+    // method="post" keeps the password out of the URL if JavaScript is not loaded yet
     <form ref={formRef} method="post" noValidate onSubmit={handleSubmit} className="mt-6 space-y-5">
       {error && <Notice isError>{error.message}</Notice>}
       {children(error?.fields ?? {})}

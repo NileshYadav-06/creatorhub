@@ -19,9 +19,7 @@ function createLimiter(options) {
 // a whole school or office can share one address.
 export const authLimiter = createLimiter({ limit: 50 });
 
-// Wrong passwords for one account. An attacker can change the IP address, but
-// has to send the same email each time. Runs after validateBody, because it
-// needs the cleaned email. Successful logins don't count.
+// Limits wrong passwords per email. Must run after validateBody.
 export const loginLimiter = createLimiter({
   limit: 10,
   skipSuccessfulRequests: true,

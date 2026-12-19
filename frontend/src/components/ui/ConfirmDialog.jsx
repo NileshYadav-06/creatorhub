@@ -4,10 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Button from "./Button";
 import Notice from "./Notice";
 
-// Asks before something important happens. The browser's own <dialog> keeps the
-// keyboard inside, closes with Escape and brings the focus back.
-// "children" is optional, for something people have to fill in.
-// onConfirm may be async. If it fails, its message is shown and the dialog stays.
+// Confirmation dialog. It stays open and shows the message if onConfirm fails.
 export default function ConfirmDialog({ isOpen, onClose, title, text, confirmLabel, onConfirm, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();

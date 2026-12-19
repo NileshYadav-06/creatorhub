@@ -1,6 +1,4 @@
-// An error we create on purpose, with a status code and a short code name the
-// frontend can react to (for example "VALIDATION_ERROR").
-// Anything that is NOT an AppError is treated as an unexpected bug.
+// Errors we throw on purpose. Everything else is handled as a 500.
 export class AppError extends Error {
   constructor(statusCode, code, message, fields) {
     super(message);

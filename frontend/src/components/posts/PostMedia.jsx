@@ -6,9 +6,7 @@ function getAltText({ altText }, authorName) {
   return altText || `Picture by ${authorName}, without a description`;
 }
 
-// The video or the pictures of a post. "isFull" shows whole pictures one below the
-// other, for the page of the post. Otherwise several pictures become a small grid,
-// and each one is a link to the post.
+// Shows the video or pictures of a post. "isFull" shows them in full size.
 export default function PostMedia({ media, postPath, authorName, isFull }) {
   const [first] = media;
 

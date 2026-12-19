@@ -10,9 +10,7 @@ function indexBy(items, field) {
   return new Map(items.map((item) => [String(item[field]), item]));
 }
 
-// "posts" and "authorsById" come from postVisibility.service.js, which has checked
-// that the viewer may see them. Everything else is loaded with one query for the
-// whole page, not with one for each post.
+// Adds the community, likes and bookmarks to each post
 export async function toPosts(posts, authorsById, viewer) {
   const postIds = posts.map((post) => post._id);
   const communityIds = posts.map((post) => post.communityId).filter(Boolean);

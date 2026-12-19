@@ -41,9 +41,7 @@ postSchema.index({ authorId: 1, status: 1, _id: -1 });
 // The same places, sorted by "popular"
 postSchema.index({ communityId: 1, status: 1, hotScore: -1, _id: -1 });
 postSchema.index({ authorId: 1, status: 1, hotScore: -1, _id: -1 });
-// For people who follow very many others: then it is faster to walk through all posts
-// in the right order than to collect those of each person. "Latest" does that with
-// the index of _id. Measured with 50,000 posts: 362 ms without this one.
+// Keeps "popular" fast for users who follow many people
 postSchema.index({ status: 1, hotScore: -1, _id: -1 });
 // For "explore": all public posts
 postSchema.index({ visibility: 1, status: 1, _id: -1 });

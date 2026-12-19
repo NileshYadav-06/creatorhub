@@ -1,6 +1,4 @@
-// Who may do what in a community. "membership" is the CommunityMember record
-// of the viewer, or null. All other code asks these functions, so the rules
-// exist only once. ARCHITECTURE.md §7 has the same rules as a table.
+// Permission checks for communities. "membership" is the record of the viewer, or null.
 
 function isActive(membership) {
   return membership?.status === 'active';

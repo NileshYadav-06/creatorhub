@@ -3,9 +3,7 @@ import { SESSION_COOKIE } from "./session";
 
 const backendUrl = process.env.BACKEND_URL || "http://localhost:4100";
 
-// For server components: loads something from Express for the person who opened
-// the page. Returns null when it doesn't exist or this person may not see it.
-// Nothing is cached, or one person could get the answer of another one.
+// Loads data in server components. Returns null if it is not found or not allowed.
 export async function fetchFromApi(path) {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
 

@@ -1,7 +1,4 @@
-// The feeds are built when somebody opens them ("fan-out on read"): one query for
-// the posts of everyone this person follows. The alternative is to copy each new post
-// into the feed of every follower. That is faster to read, but one post of someone
-// with a million followers means a million writes. Not worth it at our size.
+// Feeds are built when they are opened (fan-out on read)
 import { Community } from '../models/Community.js';
 import { CommunityMember } from '../models/CommunityMember.js';
 import { Follow } from '../models/Follow.js';

@@ -29,9 +29,7 @@ export async function follow(viewer, username) {
   await createOnce(async () => {
     await Follow.create({ followerId: viewer._id, followingId: user._id });
     await changeFollowCounts(viewer._id, user._id, 1);
-    // Maybe one of them blocked the other just now. blockUser also writes to both
-    // users, so MongoDB lets only one of the two transactions win and runs the
-    // other again. Then this check sees the block.
+    // Check again inside the transaction, in case one of them has just blocked the other
     if (await isBlockedBetween(viewer._id, user._id)) {
       throw new AppError(404, 'NOT_FOUND', "This profile isn't available.");
     }

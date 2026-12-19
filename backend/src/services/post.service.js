@@ -83,9 +83,7 @@ export async function createPost(author, { communitySlug, text, tags, media }) {
     const type = getPostType(files);
 
     if (community) {
-      // The condition checks that the owner has not archived the community or changed
-      // who can see it since we loaded it. Otherwise a post could become public that
-      // was written for members only.
+      // Fails if the community was archived or changed its visibility in the meantime
       const { matchedCount } = await Community.updateOne(
         { _id: community._id, status: 'active', visibility: community.visibility },
         { $inc: { postCount: 1 } },

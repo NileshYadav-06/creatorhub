@@ -1,12 +1,8 @@
 import { CommunityMember } from '../models/CommunityMember.js';
 import { getHiddenUserIds } from './blocks.js';
 
-// The one rule for "who may see a post", as a filter for MongoDB. Lists, single
-// posts and the files of a post all use it. Two versions of the rule, one for
-// lists and one for single posts, could slowly become different.
-//
-// What it can't check is the author: posts of a suspended person are left out when
-// the authors are loaded, see post.service.js. Use the functions there.
+// Filter for posts the viewer may see. Lists, single posts and media all use it.
+// Suspended authors are filtered in postVisibility.service.js.
 export async function visiblePostsFilter(viewer) {
   if (!viewer) {
     return { status: 'published', visibility: 'public' };

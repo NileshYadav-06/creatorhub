@@ -16,9 +16,7 @@ function isLong(text) {
   return text.length > LONG_TEXT || text.split("\n").length > MANY_LINES;
 }
 
-// One post, under the colored tab of its community. "isFull" is for the page of the
-// post. "hideCommunity" is for the page of a community, where all tabs would be
-// the same.
+// One post. "isFull" is used on the post page, "hideCommunity" on community pages.
 export default function PostCard({ post, isFull = false, hideCommunity = false, onDeleted }) {
   const { id, author, community, text, tags, media, visibility, createdAt, editedAt, isOwn } = post;
   const postPath = `/post/${id}`;

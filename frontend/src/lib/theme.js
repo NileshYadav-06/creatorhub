@@ -1,6 +1,4 @@
-// globals.css has a light and a dark value for every color. Without a choice the
-// browser follows the device. A choice is written on the page as
-// <html data-theme="dark"> and saved, so layout.jsx can set it on the next visit.
+// The theme follows the device until the user chooses one. The choice is saved in localStorage.
 
 function saveTheme(theme) {
   try {

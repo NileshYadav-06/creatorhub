@@ -1,10 +1,6 @@
 import { useId } from "react";
 
-// The frame around one input: label above, hint or error below. Screen readers
-// read that message together with the input, because its id is in
-// aria-describedby. An error replaces the hint, so people read only what they
-// have to change. "children" is a function that gets the attributes for the input.
-// "action" is an optional button next to the label.
+// Label, hint and error message for an input. "children" gets the input attributes.
 export default function Field({ label, hint, error, action, className = "", children }) {
   const id = useId();
   const message = error || hint;

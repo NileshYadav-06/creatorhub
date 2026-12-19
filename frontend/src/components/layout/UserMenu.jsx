@@ -8,10 +8,7 @@ import { api } from "@/lib/api";
 import { getMediaUrl } from "@/lib/media";
 import { clearRecentSearches } from "@/lib/recentSearches";
 
-// The own avatar, which opens a small menu. The browser's popover feature closes
-// it with Escape or a click outside, and brings the keyboard focus back.
-// "position" says where it opens, e.g. "[position-area:bottom_span-left]".
-// "showSaved" adds a link to the saved posts, for phones.
+// Avatar button with a menu. "position" is a CSS class for where the menu opens.
 export default function UserMenu({ user, position, showName = false, showSaved = false }) {
   const menuId = useId();
   const [isSending, setIsSending] = useState(false);

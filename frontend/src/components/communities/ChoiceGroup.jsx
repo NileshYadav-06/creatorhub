@@ -1,6 +1,4 @@
-// A question with a few answers, where people choose exactly one.
-// "options" is a list of { value, label, hint? }. Real radio buttons, so the
-// arrow keys and screen readers work without extra code.
+// Radio buttons. "options" is a list of { value, label, hint? }.
 export default function ChoiceGroup({ name, label, options, defaultValue, error, renderLabel, className = "" }) {
   return (
     <fieldset aria-describedby={error ? `${name}-error` : undefined}>

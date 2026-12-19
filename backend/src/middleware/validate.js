@@ -25,9 +25,7 @@ export function validateQuery(schema) {
   };
 }
 
-// Checks the body against a zod schema before the controller runs. Afterwards
-// req.body has only known fields with the right type. So { "$ne": null } can
-// never reach a database query as a password or email.
+// Validates the body and removes unknown fields
 export function validateBody(schema) {
   return (req, res, next) => {
     const result = schema.safeParse(req.body ?? {});

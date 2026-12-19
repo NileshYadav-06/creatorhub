@@ -1,6 +1,4 @@
-// Starts the local MongoDB, if it isn't running yet. "npm run dev" and
-// "npm test" call this first. MongoDB keeps running until "npm run db:stop"
-// or until the computer is turned off.
+// Starts the local MongoDB if it is not running yet
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';

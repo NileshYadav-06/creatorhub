@@ -3,11 +3,8 @@
 import { useEffect, useId, useState } from "react";
 import { preparePicture } from "@/lib/media";
 
-// Choose, preview and remove a picture. Nothing is uploaded before "Save".
-// onChange gets null for "no picture", or a promise of the new picture. Preparing
-// a big photo takes a moment, and the form has to know about it right away. If it
-// fails, onChange gets undefined: nothing changed.
-// "children" is a function that shows the picture: (url) => <Avatar ... />
+// Choose, preview and remove a picture. It is uploaded when the form is saved.
+// onChange gets a promise of the new picture, null (removed) or undefined (not changed).
 export default function PictureField({ label, hint, savedUrl, width, height, error, onChange, children }) {
   const id = useId();
   // undefined: nothing changed, null: removed, text: address of the new picture

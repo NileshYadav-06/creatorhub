@@ -35,10 +35,7 @@ export async function joinCommunity(slug, viewer) {
     const isPublic = visibility === 'public';
 
     await createOnce(async () => {
-      // This also checks that the community is still the same. The owner could
-      // have made it private or archived it since we loaded it. A change to the
-      // community is needed in both cases: if the owner changes it at this moment,
-      // MongoDB then notices the conflict and runs one of the two again.
+      // Fails if the owner changed the visibility or archived the community in the meantime
       const { matchedCount } = await Community.updateOne(
         { _id, visibility, status: 'active' },
         isPublic ? { $inc: { memberCount: 1 } } : { $set: { updatedAt: new Date() } },

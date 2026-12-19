@@ -32,9 +32,7 @@ function toAppError(err) {
   return null;
 }
 
-// Express knows this is an error handler because it has 4 parameters.
-// Every error ends up here and is sent in the same shape:
-// { error: { code, message, fields? } }
+// Sends every error in the same format: { error: { code, message, fields? } }
 export function errorHandler(err, req, res, next) {
   // Part of the answer was already sent, so we can't send another one.
   // Express then closes the connection for us.

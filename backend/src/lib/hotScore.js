@@ -1,13 +1,7 @@
 import { Post } from '../models/Post.js';
 
-// The order of "popular":
-//
-//   log10(max(1, likes + 2 x comments)) + seconds of the creation time / 45000
-//
-// Ten times more engagement is worth the same as being 12.5 hours (45000 seconds)
-// newer. Comments count double, because they take more effort. Only the creation
-// time counts and never "now", so a score changes only with a like or a comment.
-// It is saved with the post, and an index can sort by it.
+// Score for "popular": log10(likes + 2 x comments) + creation time in seconds / 45000
+// It uses the creation time and not "now", so we can save it and sort by it.
 const SECONDS_PER_POINT = 45_000;
 
 // A new post has no likes yet, so only the time is left

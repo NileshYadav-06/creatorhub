@@ -12,9 +12,7 @@ const receiveFile = multer({
     destination: temporaryFolder,
     filename: (req, file, callback) => callback(null, randomUUID()),
   }),
-  // Multer stops as soon as a limit is reached and deletes the part it has. At this
-  // moment we don't know yet what the file is, so this is the limit for the largest
-  // kind. media.service.js checks the exact one.
+  // The limit of the largest file type. media.service.js checks the exact limit.
   limits: { fileSize: maxFileMb * 1024 * 1024, files: 1, fields: 5, fieldSize: 1000 },
 }).single('file');
 

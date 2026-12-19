@@ -2,9 +2,7 @@ import Link from "next/link";
 import Avatar from "@/components/ui/Avatar";
 import { getMediaUrl } from "@/lib/media";
 
-// Picture, name and username of one person, as a link to the profile.
-// "className" can give it a smallest width, so that buttons next to it move to
-// a new line on phones.
+// Avatar and name of a user, linked to the profile
 export default function PersonLink({ person, note, className = "min-w-0" }) {
   return (
     <Link href={`/u/${person.username}`} className={`group flex flex-1 items-center gap-3 rounded-control ${className}`}>
