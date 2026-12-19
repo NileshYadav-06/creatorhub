@@ -1,18 +1,6 @@
 import { z } from 'zod';
 import { displayName } from './auth.schema.js';
-import { objectId } from './common.schema.js';
-
-// Line breaks are fine, other control characters are not
-const bio = z
-  .string()
-  .trim()
-  .transform((text) => text.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n'))
-  .pipe(
-    z
-      .string()
-      .max(300, 'Use at most 300 characters')
-      .regex(/^(\n|\P{Cc})*$/u, 'Use letters, numbers and normal signs'),
-  );
+import { longText, objectId } from './common.schema.js';
 
 // Only real web addresses. A link like "javascript:..." would run code
 // in the browser of everyone who clicks on it.
@@ -36,7 +24,7 @@ const website = z
 export const updateProfileSchema = z
   .object({
     displayName,
-    bio,
+    bio: longText(300),
     website,
     avatarId: objectId.nullable(),
     coverId: objectId.nullable(),

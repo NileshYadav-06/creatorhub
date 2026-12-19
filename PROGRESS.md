@@ -1,6 +1,6 @@
 # PROGRESS.md — CreatorHub
 
-**Current phase:** Phase 3 is built and tested. Phase 4 (communities) is next, after the owner's approval.
+**Current phase:** Phase 4 is built and tested. Phase 5 (posts and media) is next, after the owner's approval.
 
 **Last updated:** 2026-12-20
 
@@ -11,8 +11,8 @@
 | 0 | Planning | Completed |
 | 1 | Foundation and design system | Completed |
 | 2 | Database and login | Completed |
-| 3 | Profiles and social graph | Waiting for approval |
-| 4 | Communities | Not started |
+| 3 | Profiles and social graph | Completed |
+| 4 | Communities | Completed |
 | 5 | Posts and media | Not started |
 | 6 | Feeds and interactions | Not started |
 | 7 | Search and discovery | Not started |
@@ -46,14 +46,19 @@ List only things that are built and tested.
 | Private file storage with a check of the real file type | 2026-12-20 | Automated tests with fake, too large and foreign files |
 | Follow, unfollow, follower lists | 2026-12-20 | Automated tests, also 20 requests at the same time. Browser |
 | Block, unblock, list of blocked people | 2026-12-20 | Automated tests, also following and blocking at the same moment. Browser from both sides |
+| Communities: start, settings, pictures, rules, archive, delete | 2026-12-20 | Automated tests and browser |
+| Joining, leaving, requests for private communities | 2026-12-20 | Automated tests, also many people at the same moment. Browser from both sides |
+| Roles: owner, moderator, member | 2026-12-20 | Automated tests of 6 actions with 8 kinds of people |
+| List of communities with search, category and sorting; communities on profiles | 2026-12-20 | Automated tests and browser |
 
-Automated tests: 56, all pass (`npm --prefix backend test`).
+Automated tests: 82, all pass (`npm --prefix backend test`).
 
-Home, Explore, Communities, Messages, Notifications and Saved exist only as pages that say "This page isn't built yet".
+Home, Explore, Messages, Notifications and Saved exist only as pages that say "This page isn't built yet".
 
 ## 3. Decisions
 
 - **2026-12-20** The owner approved the design, sessions in MongoDB, no password recovery by email in the MVP, and installing MongoDB.
+- **2026-12-20** The owner decided: every finished and verified phase is committed and pushed to GitHub before the next one starts.
 
 ## 4. Known issues
 
@@ -67,6 +72,8 @@ Home, Explore, Communities, Messages, Notifications and Saved exist only as page
 | B4 | Pictures that were uploaded but never saved stay on the disk | Low | Open until the cleanup job in Phase 5 (T5.6) |
 | B5 | With many blocked people (thousands), list queries get slower, because all their IDs are part of the query | Low | Accepted. Measure in Phase 11 |
 
+| B6 | The search in the list of communities reads all active communities | Low | Accepted for some thousands. Measure in Phase 7 |
+
 ## 5. Moved P1 tasks
 
 None.
@@ -74,5 +81,7 @@ None.
 ## 6. Log
 
 - **2026-12-20** Read the PRD. Wrote the project docs in the style of `knowbase-ai`. Built Phase 1.
+- **2026-12-20** Built Phase 4.
+- **2026-12-20** First commit on GitHub with Phases 1 to 3.
 - **2026-12-20** Built Phase 3. Found and fixed in the browser: "Save" before a big picture was ready lost the picture without a message.
 - **2026-12-20** Built Phase 2. No screen uses the socket yet; that comes with messages in Phase 8.

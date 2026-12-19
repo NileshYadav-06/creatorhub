@@ -124,10 +124,10 @@ Every collection has `_id`. `createdAt` / `updatedAt` are set by Mongoose in UTC
 | `sessions` ⁺ | tokenHash, userId, expiresAt, userAgent (P1: lastUsedAt) | **U** tokenHash · userId · expiresAt (TTL: MongoDB deletes expired ones) |
 | `follows` | followerId, followingId | **U** (followerId, followingId) · (followerId, _id) · (followingId, _id) |
 | `blocks` | blockerId, blockedId | **U** (blockerId, blockedId) · (blockerId, _id) · blockedId |
-| `communities` | name, slug, description, category, hue, visibility (`public`, `private`), rules[≤15], ownerId, avatarId, coverId, memberCount, postCount, status (`active`, `archived`) | **U** slug · (visibility, status, memberCount) · text(name, description) |
-| `communityMembers` | communityId, userId, role (`member`, `moderator`, `owner`), status (`pending`, `active`, `banned`), mutedUntil | **U** (communityId, userId) · (userId, status) · (communityId, status, _id) |
+| `communities` | name, slug, description, category, hue, visibility (`public`, `private`), rules[≤15], ownerId, avatarId, coverId, memberCount, status (`active`, `archived`), later postCount | **U** slug · ownerId · (status, memberCount, _id) · (status, _id) |
+| `communityMembers` | communityId, userId, role (`member`, `moderator`, `owner`), status (`pending`, `active`, `banned`), later mutedUntil | **U** (communityId, userId) · (userId, status, _id) · (communityId, status, _id) |
 | `posts` | authorId, communityId?, type (`text`, `image`, `video`), text, tags[≤5], mediaIds[≤4], visibility (`public`, `community`), status (`publishing`, `published`, `failed`, `removed`, `deleted`), likeCount, commentCount, hotScore, editedAt | (communityId, status, _id) · (authorId, status, _id) · (visibility, status, _id) · (visibility, status, hotScore, _id) · text(text, tags) |
-| `media` ⁺ | ownerId, mimeType, sizeBytes, storageKey, purpose (`avatar`, `cover`, later `post`), status (`temporary`, `attached`), later altText and postId | **U** storageKey · ownerId · (status, updatedAt) · later postId |
+| `media` ⁺ | ownerId, mimeType, sizeBytes, storageKey, purpose (`avatar`, `cover`, later `post`), communityId?, status (`temporary`, `attached`), later altText and postId | **U** storageKey · ownerId · (status, updatedAt) · later postId |
 | `comments` | postId, authorId, parentId?, text, replyCount, status | (postId, parentId, _id) · authorId |
 | `likes` | userId, postId | **U** (userId, postId) · postId |
 | `bookmarks` | userId, postId | **U** (userId, postId) · (userId, _id) · postId |
@@ -149,6 +149,7 @@ Every collection has `_id`. `createdAt` / `updatedAt` are set by Mongoose in UTC
 - A like is a new `likes` record plus `likeCount + 1` on the post, **in one transaction**. The unique index makes a double click harmless.
 - The database is the judge: we insert and handle error 11000 (duplicate key) instead of checking first. Two requests at the same time would both pass a check.
 - **Follow and block at the same moment:** both transactions change both user records. MongoDB lets only one of them win and runs the other again, so a follow can never survive a block.
+- **Joining while the owner changes the community:** joining always writes to the community, too. So if it becomes private, public or archived at the same moment, MongoDB notices the conflict, and nobody ends up with a wrong membership.
 - `directKey` is the two user IDs sorted and joined. It prevents two chats between the same two people.
 
 ### Deleting
@@ -209,7 +210,9 @@ There is one function for a single post (`canViewPost`) and one that builds the 
 | Archive or delete community | | | | | ✓ | archive |
 | Suspend account, remove any content | | | | | | ✓ |
 
-A private community is visible by name, description and member count, so people can ask to join. Its posts, members and media are not.
+A private community is visible by name, description, rules, pictures and member count, so people can ask to join. Its posts, members and the media of its posts are not. That someone is a member is visible only to other members.
+
+See `policies/communities.js`. Moderators see all members, also people they have blocked, because they are responsible for everyone.
 
 ### Blocking
 
@@ -239,7 +242,7 @@ In words: ten times more engagement is worth the same as being 12.5 hours newer.
 
 ## 9. Search
 
-MongoDB text indexes for posts and communities, prefix search on lowercase username and display name. User input is escaped before it is used in a pattern. Results use the filters from §7.
+MongoDB text index for posts, prefix search on lowercase username and display name. Communities are searched by the start of any word in name and description. That has to read every active community, which is fine for some thousands. Phase 7 decides with measurements whether it needs an index of its own. User input is escaped before it is used in a pattern. Results use the filters from §7.
 
 Limits: whole words only for text, no typo tolerance. A separate search service is justified only when users really need that, or when measurements show that search is too slow.
 

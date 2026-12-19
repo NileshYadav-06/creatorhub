@@ -24,5 +24,5 @@ export function proxy(request) {
 
 // The landing page, and every page in the folder app/(app)/(private)
 export const config = {
-  matcher: ["/", "/home/:path*", "/messages/:path*", "/notifications/:path*", "/bookmarks/:path*", "/settings/:path*"],
+  matcher: ["/", "/home/:path*", "/messages/:path*", "/notifications/:path*", "/bookmarks/:path*", "/settings/:path*", "/communities/new", "/communities/:slug/requests", "/communities/:slug/settings"],
 };

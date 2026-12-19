@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { createOnce } from '../lib/createOnce.js';
 import { AppError } from '../lib/errors.js';
 import { findPage } from '../lib/page.js';
 import { toUserPreview } from '../lib/userFields.js';
@@ -7,20 +8,6 @@ import { Follow } from '../models/Follow.js';
 import { User } from '../models/User.js';
 import { isBlockedBetween } from '../policies/blocks.js';
 import { findVisibleUser } from './user.service.js';
-
-const DUPLICATE_KEY = 11000;
-
-// Runs "change" in a transaction. When the record is already there, nothing has
-// to be done: a double click or a repeated request has the same result as one.
-async function createOnce(change) {
-  try {
-    await mongoose.connection.transaction(change);
-  } catch (err) {
-    if (err.code !== DUPLICATE_KEY) {
-      throw err;
-    }
-  }
-}
 
 async function changeFollowCounts(followerId, followingId, amount) {
   await User.updateOne({ _id: followerId }, { $inc: { followingCount: amount } });

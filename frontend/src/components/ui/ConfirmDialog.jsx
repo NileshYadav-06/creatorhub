@@ -6,8 +6,9 @@ import Notice from "./Notice";
 
 // Asks before something important happens. The browser's own <dialog> keeps the
 // keyboard inside, closes with Escape and brings the focus back.
+// "children" is optional, for something people have to fill in.
 // onConfirm may be async. If it fails, its message is shown and the dialog stays.
-export default function ConfirmDialog({ isOpen, onClose, title, text, confirmLabel, onConfirm }) {
+export default function ConfirmDialog({ isOpen, onClose, title, text, confirmLabel, onConfirm, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();
   const [isBusy, setIsBusy] = useState(false);
@@ -46,6 +47,7 @@ export default function ConfirmDialog({ isOpen, onClose, title, text, confirmLab
         {title}
       </h2>
       <p className="mb-6 mt-2 text-muted">{text}</p>
+      {children}
       {error && <Notice isError>{error}</Notice>}
       <div className="mt-4 flex flex-wrap justify-end gap-3">
         <Button variant="secondary" onClick={onClose}>

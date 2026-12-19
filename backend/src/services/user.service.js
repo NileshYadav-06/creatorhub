@@ -4,10 +4,9 @@ import { findPage } from '../lib/page.js';
 import { toProfile, toUserPreview } from '../lib/userFields.js';
 import { Block } from '../models/Block.js';
 import { Follow } from '../models/Follow.js';
-import { Media } from '../models/Media.js';
 import { User } from '../models/User.js';
 import { getHiddenUserIds, isBlockedBetween } from '../policies/blocks.js';
-import { removeMedia } from './media.service.js';
+import { removeMediaByIds, swapPictures } from './media.service.js';
 
 function createNotFoundError() {
   return new AppError(404, 'NOT_FOUND', "This profile isn't available.");
@@ -54,52 +53,17 @@ export async function getProfile(username, viewer) {
   };
 }
 
-// Checks that a new picture belongs to this user, and marks it as used.
-// Both must be true, or people could use the private files of others.
-async function attachPicture(mediaId, userId, purpose) {
-  const { matchedCount } = await Media.updateOne(
-    { _id: mediaId, ownerId: userId, purpose, status: 'temporary' },
-    { status: 'attached' },
-  );
-  if (matchedCount === 0) {
-    const field = `${purpose}Id`;
-    throw new AppError(400, 'VALIDATION_ERROR', 'Check the marked fields.', { [field]: 'Upload this picture again.' });
-  }
-}
-
 export async function updateProfile(userId, changes) {
-  let replacedIds = [];
+  let replacedIds;
 
   const updatedUser = await mongoose.connection.transaction(async () => {
-    // A transaction can run again after a conflict, so it starts from zero
-    replacedIds = [];
     const user = await User.findById(userId);
-
-    for (const purpose of ['avatar', 'cover']) {
-      const field = `${purpose}Id`;
-      const newId = changes[field];
-      const oldId = user[field];
-      if (newId === undefined || String(newId) === String(oldId)) {
-        continue; // not changed
-      }
-      if (newId) {
-        await attachPicture(newId, userId, purpose);
-      }
-      if (oldId) {
-        replacedIds.push(oldId);
-        await Media.updateOne({ _id: oldId }, { status: 'temporary' });
-      }
-    }
-
+    replacedIds = await swapPictures(user, changes, { uploaderId: userId });
     user.set(changes);
     return user.save();
   });
 
-  // Files can't be part of a transaction. So the old ones are deleted only
-  // when it is certain that nobody uses them any more.
-  for (const media of await Media.find({ _id: replacedIds })) {
-    await removeMedia(media);
-  }
+  await removeMediaByIds(replacedIds);
   return updatedUser;
 }
 

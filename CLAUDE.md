@@ -38,7 +38,9 @@ Ports 3000 and 4000 belong to another project (`knowbase-ai`) on this computer. 
 - Build one phase at a time. Don't add features that are not in the PRD.
 - Don't rewrite or restyle working code that is unrelated to the task.
 - Never say something works without testing it. Never hide a failing test.
-- Never commit secrets, and don't commit or push unless the owner asks.
+- Commit and push to GitHub (`main`) as soon as a phase is finished and verified, before the next one starts. Between phases, commit only when the owner asks.
+- Never commit secrets. Check the staged files before every commit.
+- Commits and pull requests show only the owner as author: no co-author and no "Generated with" lines.
 - Never delete or reset existing data without approval.
 
 ## 4. Code conventions
@@ -55,6 +57,7 @@ Ports 3000 and 4000 belong to another project (`knowbase-ai`) on this computer. 
 - Pages that need a login go in `app/(app)/(private)`, and their path in the `matcher` of `proxy.js`.
 - Server components by default. Use `"use client"` only for state, effects or browser APIs.
 - Server components load data with `fetchFromApi()` from `lib/server-api.js`. It returns `null` for 404; then call `notFound()`.
+- Lists that load more use `usePagedList()` and `LoadMore`. Forms with pictures use `usePictureChanges()`.
 - Use design tokens (`bg-surface`, `text-muted`), never raw hex colors or Tailwind's default palette.
 - Reuse `components/ui` before creating a component.
 
@@ -75,6 +78,7 @@ Every one of these has caused real leaks in real products:
 
 ## 6. Data rules
 
+- Choices for communities exist twice: `backend/src/lib/communityOptions.js` and `frontend/src/lib/communities.js`. Change both.
 - Duplicates are prevented by unique indexes, not by "check first, then insert".
 - Counters (`likeCount`, `memberCount`, ...) change in the same transaction as the record they count.
 - Lists use cursor pagination. No `skip`, and never an unlimited list.
@@ -85,7 +89,7 @@ Every one of these has caused real leaks in real products:
 Before a phase: read its section in the plan, explain the approach briefly, list the files.
 During: one feature at a time, with its tests. Include tests where another user tries to get access.
 UI work: handle loading, empty, error and success. Check 375, 768 and 1280 px, the keyboard, and both themes.
-After: run all tests, update `PROGRESS.md` (and `API.md` / `ARCHITECTURE.md` if something changed), then report what was built, how it works, test results, known issues and the interview concepts. Ask before starting the next phase.
+After: run all tests, update `PROGRESS.md` (and `API.md` / `ARCHITECTURE.md` if something changed), then report what was built, how it works, test results, known issues and the interview concepts. Commit and push the phase. Ask before starting the next phase.
 
 ## 8. Communication
 

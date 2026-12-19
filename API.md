@@ -16,7 +16,7 @@ Base path: `/api/v1`. The browser calls it through Next.js (`http://localhost:31
 { "items": [], "nextCursor": "6b26ffed581aef4baf5de62d" }
 ```
 
-Send `nextCursor` back as it is. It is `null` on the last page. A page can have fewer items than `limit`, because hidden people are left out. Query: `?cursor=...&limit=20` (max. 50).
+Send `nextCursor` back as it is. Its form depends on the sorting (`6b26...` or `12_6b26...`), so start again without it when the sorting changes. It is `null` on the last page. A page can have fewer items than `limit`, because hidden people are left out. Query: `?cursor=...&limit=20` (max. 50).
 
 **Error**
 
@@ -71,24 +71,24 @@ Rules: password 10–72 bytes (bcrypt ignores the rest). Username 3–20 charact
 | PUT / DELETE | `/users/:username/block` | user | 3 | Block / unblock → 204 |
 | GET | `/users/me/blocks` | user | 3 | List |
 | GET | `/users/:username/posts` | public | 5 | List |
-| GET | `/users/:username/communities` | public | 4 | List, public ones only for others |
+| GET | `/users/:username/communities` | public | 4 | List, last joined first. Others see only public ones that are not archived |
 
 ### Communities
 
 | Method | Path | Access | Phase | Purpose |
 |---|---|---|---|---|
-| GET | `/communities` | public | 4 | List: `?q=&category=&sort=members\|newest` |
-| POST | `/communities` | user | 4 | `name, slug, description, category, hue, visibility, rules` |
-| GET | `/communities/:slug` | public | 4 | Details and own membership |
-| PATCH | `/communities/:slug` | owner | 4 | Settings, rules, images |
+| GET | `/communities` | public | 4 | List: `?q=&category=&sort=members\|newest`. `q` finds starts of words in name and description |
+| POST | `/communities` | user | 4 | `name, slug, description, category, hue, visibility, rules?` → 201. 10 in 15 minutes |
+| GET | `/communities/:slug` | public | 4 | Details, own `membership`, `canSeeInside`. For moderators also `openRequestCount` |
+| PATCH | `/communities/:slug` | owner | 4 | All fields of `POST` except `slug`, and `avatarId, coverId`. All optional. From private to public: open requests are accepted |
 | POST | `/communities/:slug/archive` | owner | 4 | Archive, `DELETE` to reopen |
 | DELETE | `/communities/:slug` | owner | 4 | `confirmName` |
-| PUT | `/communities/:slug/membership` | user | 4 | Join (public) or request (private) |
+| PUT | `/communities/:slug/membership` | user | 4 | Join (public) or request (private) → `{ membership, memberCount }` |
 | DELETE | `/communities/:slug/membership` | member | 4 | Leave or withdraw the request. Not for the owner |
-| GET | `/communities/:slug/members` | public, private: member | 4 | List |
+| GET | `/communities/:slug/members` | public, private: member | 4 | List with `role`. `?role=staff`: only owner and moderators |
 | GET | `/communities/:slug/requests` | moderator | 4 | Open requests |
-| POST | `/communities/:slug/requests/:userId` | moderator | 4 | `decision: approve\|reject` |
-| PATCH | `/communities/:slug/members/:userId` | owner | 4 | `role: member\|moderator` |
+| POST | `/communities/:slug/requests/:username` | moderator | 4 | `decision: approve\|reject` → 204 |
+| PATCH | `/communities/:slug/members/:username` | owner | 4 | `role: member\|moderator` → 204 |
 | GET | `/communities/:slug/posts` | public, private: member | 6 | `?sort=latest\|popular` |
 
 ### Media and posts

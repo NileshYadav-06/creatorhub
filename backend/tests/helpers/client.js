@@ -23,7 +23,7 @@ function send(method, app, path, body, { cookie = '', origin = env.frontendOrigi
 export const post = (...args) => send('post', ...args);
 export const patch = (...args) => send('patch', ...args);
 export const put = (app, path, options) => send('put', app, path, undefined, options);
-export const del = (app, path, options) => send('delete', app, path, undefined, options);
+export const del = (app, path, options) => send('delete', app, path, options?.body, options);
 
 // Uploads a file. The purpose comes after the file, which is the harder case.
 export function upload(app, buffer, { purpose = 'avatar', cookie = '', filename = 'photo.png' } = {}) {

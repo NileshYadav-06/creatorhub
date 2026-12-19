@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { showUserCommunities } from '../controllers/community.controller.js';
 import {
   block,
   changeProfile,
@@ -25,6 +26,7 @@ router.get('/me/blocks', requireAuth, validateQuery(pageSchema), showBlockedUser
 router.get('/:username', optionalAuth, showProfile);
 router.get('/:username/followers', optionalAuth, validateQuery(pageSchema), showFollowers);
 router.get('/:username/following', optionalAuth, validateQuery(pageSchema), showFollowing);
+router.get('/:username/communities', optionalAuth, validateQuery(pageSchema), showUserCommunities);
 
 router.put('/:username/follow', requireAuth, socialLimiter, startFollowing);
 router.delete('/:username/follow', requireAuth, socialLimiter, stopFollowing);

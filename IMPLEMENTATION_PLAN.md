@@ -80,6 +80,7 @@ Needs: approval of the decisions in `ARCHITECTURE.md` §12.
 - T5.5 `/create` with progress, preview, alt text, retry; `/post/:postId`; post component.
 - T5.6 Cleanup job. It also deletes avatars and covers that were uploaded but never saved.
 - T5.7 Larger uploads through the Next.js proxy (`proxyClientMaxBodySize`, the default is 10 MB).
+- T5.8 Deleting a community or making it private also changes its posts, and `postCount` for communities and profiles.
 
 **Accept:** PRD §6.5, §6.14. Tests: foreign media can't be attached, private media gives 404 to others, oversized and fake files refused, cleanup spares used files.
 
@@ -121,7 +122,8 @@ Needs: approval of the decisions in `ARCHITECTURE.md` §12.
 - T10.2 Community queue and actions.
 - T10.3 Platform queue `/admin/reports`, suspension, script `make-admin`.
 - T10.4 `moderationActions` for each action, in the same transaction.
-- T10.5 Change password, deactivate, delete account.
+- T10.5 Change password, deactivate, delete account. This needs a way to hand over a community to another member.
+- T10.7 Ban, unban and mute members (the status `banned` is already respected everywhere since Phase 4).
 - T10.6 (P1) `/settings/privacy` exists since Phase 3 with the blocked people. Preferences, sessions, profile visibility.
 
 **Accept:** PRD §6.15, §6.16. Tests: moderator of one community has no power in another, moderator can't ban the owner, each action is recorded.
@@ -147,4 +149,4 @@ None yet. A P1 task that is skipped in its phase is listed here, never silently 
 
 ## 4. At the end of each phase
 
-Summary → tests and results → known issues → `PROGRESS.md` → interview concepts → ask for approval.
+Tests and results → `PROGRESS.md` → commit and push → summary with known issues and interview concepts → ask for approval.

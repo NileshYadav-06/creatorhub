@@ -32,6 +32,48 @@ export async function removeMedia(media) {
   }
 }
 
+// Checks that a new picture belongs to this user, and marks it as used.
+// Both must be true, or people could use the private files of others.
+async function attachPicture(mediaId, uploaderId, purpose, communityId) {
+  const { matchedCount } = await Media.updateOne(
+    { _id: mediaId, ownerId: uploaderId, purpose, status: 'temporary' },
+    { status: 'attached', communityId },
+  );
+  if (matchedCount === 0) {
+    const field = `${purpose}Id`;
+    throw new AppError(400, 'VALIDATION_ERROR', 'Check the marked fields.', { [field]: 'Upload this picture again.' });
+  }
+}
+
+// Changes avatarId and coverId of "target", a user or a community. Call it inside
+// a transaction. Returns the ids of the old pictures. Files can't be part of a
+// transaction, so give them to removeMediaByIds after it has succeeded.
+export async function swapPictures(target, changes, { uploaderId, communityId = null }) {
+  const replacedIds = [];
+  for (const purpose of ['avatar', 'cover']) {
+    const field = `${purpose}Id`;
+    const newId = changes[field];
+    const oldId = target[field];
+    if (newId === undefined || String(newId) === String(oldId)) {
+      continue; // not changed
+    }
+    if (newId) {
+      await attachPicture(newId, uploaderId, purpose, communityId);
+    }
+    if (oldId) {
+      replacedIds.push(oldId);
+      await Media.updateOne({ _id: oldId }, { status: 'temporary' });
+    }
+  }
+  return replacedIds;
+}
+
+export async function removeMediaByIds(ids) {
+  for (const media of await Media.find({ _id: ids })) {
+    await removeMedia(media);
+  }
+}
+
 // Returns the media if this viewer may see it. Anything else looks like
 // it doesn't exist.
 export async function findVisibleMedia(id, viewer) {
@@ -49,7 +91,12 @@ async function canViewMedia(media, viewer) {
   if (media.status !== 'attached') {
     return false;
   }
-  // Avatars and covers belong to a profile, so the rules of the profile count
+  // Everyone may see the pictures of a community, also of a private one, like its
+  // name. They stay when the person who uploaded them is gone.
+  if (media.communityId) {
+    return true;
+  }
+  // Other avatars and covers belong to a profile, so the rules of the profile count
   const ownerIsActive = await User.exists({ _id: media.ownerId, status: 'active' });
   return ownerIsActive !== null && !(viewer && (await isBlockedBetween(viewer._id, media.ownerId)));
 }

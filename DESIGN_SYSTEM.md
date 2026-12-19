@@ -63,6 +63,8 @@ Sizes: 14 small, 16 body, 18 lead, 22 section, 28 page title, 28–52 landing he
 | `Button` | `primary`, `secondary`, `quiet`, `danger`. Also works as a link with `href`. `isLoading` blocks double clicks |
 | `TextField` | Label, hint and error are connected for screen readers. An error replaces the hint |
 | `TextField isMultiline` | For longer texts |
+| `SelectField` | A list of choices. Same frame as `TextField` (`Field`) |
+| `LoadMore` | "Show more" at the end of a list from `usePagedList` |
 | `PasswordField` | `TextField` with a button that shows the password |
 | `Avatar` | Image, or initials |
 | `CommunityTab` | The colored tab |

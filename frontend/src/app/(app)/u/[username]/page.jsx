@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import CommunityList from "@/components/communities/CommunityList";
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import UnblockButton from "@/components/profile/UnblockButton";
 import EmptyState from "@/components/ui/EmptyState";
@@ -33,9 +34,20 @@ export default async function ProfilePage({ params }) {
     );
   }
 
+  const communitiesPath = `/users/${profile.username}/communities?limit=5`;
+  const communities = await fetchFromApi(communitiesPath);
+
   return (
     <>
       <ProfileHeader profile={profile} />
+      {communities?.items.length > 0 && (
+        <section aria-labelledby="communities" className="mt-8 border-t border-line pt-8">
+          <h2 id="communities" className="mb-5 text-[1.375rem] font-semibold">
+            Communities
+          </h2>
+          <CommunityList apiPath={communitiesPath} firstPage={communities} />
+        </section>
+      )}
       <section aria-labelledby="posts" className="mt-8 border-t border-line pt-8">
         <h2 id="posts" className="text-[1.375rem] font-semibold">
           Posts

@@ -3,39 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import Notice from "@/components/ui/Notice";
 import TextField from "@/components/ui/TextField";
 import { api } from "@/lib/api";
-import { getMediaUrl } from "@/lib/media";
-import PictureField from "./PictureField";
-
-// Remembers what was uploaded. If saving fails because of another field, the
-// next try doesn't upload the same picture again.
-const uploadedIds = new WeakMap();
-
-async function uploadPicture(picture, purpose) {
-  if (uploadedIds.has(picture)) {
-    return uploadedIds.get(picture);
-  }
-  const form = new FormData();
-  form.append("purpose", purpose);
-  form.append("file", picture, `${purpose}.jpg`);
-  const media = await api.post("/media", form);
-  uploadedIds.set(picture, media.id);
-  return media.id;
-}
+import { usePictureChanges } from "@/lib/usePictureChanges";
+import PictureFields from "./PictureFields";
 
 export default function ProfileForm({ user }) {
   const router = useRouter();
   const formRef = useRef(null);
-  // Only pictures that were changed, see PictureField:
-  // { avatar: <promise of a picture> } or { cover: null }
-  const [newPictures, setNewPictures] = useState({});
+  const { changePicture, uploadPictures, forgetSaved } = usePictureChanges();
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [error, setError] = useState(null);
+  const errors = error?.fields ?? {};
 
   useEffect(() => {
     if (error) {
@@ -43,37 +25,23 @@ export default function ProfileForm({ user }) {
     }
   }, [error]);
 
-  function changePicture(purpose, picture) {
-    setIsSaved(false);
-    setNewPictures((current) => {
-      const { [purpose]: previous, ...others } = current;
-      return picture === undefined ? others : { ...others, [purpose]: picture };
-    });
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const changes = Object.fromEntries(new FormData(form));
+    const values = Object.fromEntries(new FormData(form));
 
     setError(null);
     setIsSaved(false);
     setIsSaving(true);
     try {
-      for (const [purpose, preparing] of Object.entries(newPictures)) {
-        const picture = await preparing; // it may not be ready yet
-        changes[`${purpose}Id`] = picture && (await uploadPicture(picture, purpose));
-      }
-      const savedUser = await api.patch("/users/me", changes);
+      const pictures = await uploadPictures();
+      const savedUser = await api.patch("/users/me", { ...values, ...pictures });
 
       // Show what was really saved, for example "https://" in front of the website
       for (const name of ["displayName", "bio", "website"]) {
         form.elements[name].value = savedUser[name];
       }
-      // Keep a picture that was chosen while we were saving
-      setNewPictures((current) =>
-        Object.fromEntries(Object.entries(current).filter(([purpose, picture]) => picture !== newPictures[purpose])),
-      );
+      forgetSaved();
       setIsSaved(true);
       router.refresh(); // also updates the picture and name in the navigation
     } catch (err) {
@@ -85,40 +53,22 @@ export default function ProfileForm({ user }) {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} onInput={() => setIsSaved(false)} noValidate className="space-y-7">
-      <PictureField
-        label="Profile picture"
-        hint="JPEG, PNG or WebP. We cut it to a square."
-        savedUrl={getMediaUrl(user.avatarId)}
-        width={512}
-        height={512}
-        error={error?.fields?.avatarId}
-        onChange={(picture) => changePicture("avatar", picture)}
-      >
-        {(url) => <Avatar name={user.displayName} src={url} size="large" />}
-      </PictureField>
-
-      <PictureField
-        label="Cover picture"
-        hint="JPEG, PNG or WebP. It is three times as wide as it is high."
-        savedUrl={getMediaUrl(user.coverId)}
-        width={1500}
-        height={500}
-        error={error?.fields?.coverId}
-        onChange={(picture) => changePicture("cover", picture)}
-      >
-        {(url) => (
-          <div className="aspect-[3/1] overflow-hidden rounded-panel bg-primary-soft">
-            {url && <img src={url} alt="" className="size-full object-cover" />}
-          </div>
-        )}
-      </PictureField>
-
+      <PictureFields
+        name={user.displayName}
+        avatarLabel="Profile picture"
+        saved={user}
+        errors={errors}
+        onChange={(purpose, picture) => {
+          setIsSaved(false);
+          changePicture(purpose, picture);
+        }}
+      />
       <TextField
         name="displayName"
         label="Name"
         defaultValue={user.displayName}
         autoComplete="name"
-        error={error?.fields?.displayName}
+        error={errors.displayName}
       />
       <TextField
         name="bio"
@@ -127,7 +77,7 @@ export default function ProfileForm({ user }) {
         isMultiline
         rows={4}
         defaultValue={user.bio}
-        error={error?.fields?.bio}
+        error={errors.bio}
       />
       <TextField
         name="website"
@@ -136,7 +86,7 @@ export default function ProfileForm({ user }) {
         hint="Everyone can see it on your profile."
         defaultValue={user.website}
         autoComplete="url"
-        error={error?.fields?.website}
+        error={errors.website}
       />
 
       {error && <Notice isError>{error.message}</Notice>}
