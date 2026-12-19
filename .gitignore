@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+
+# Secrets: real env files are never committed, only the examples
+.env
+.env.*
+!.env.example
+
+# Uploaded files are private user data
+backend/storage/
+
+# Logs and test output
+npm-debug.log*
+coverage/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local MongoDB: program files and data
+.mongodb/

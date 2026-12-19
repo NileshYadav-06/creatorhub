@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/*
+  Light and dark theme.
+  "color-scheme" decides which half of light-dark(light, dark) is used below.
+  Normally the device decides. A choice of the user (see lib/theme.js) is
+  written on <html> as data-theme and wins.
+*/
+:root {
+  color-scheme: light dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* For the few things that are not a color, e.g. "dark:hidden" */
+@custom-variant dark {
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+/*
+  Design tokens. DESIGN_SYSTEM.md explains when to use which one.
+  Everything inside @theme becomes a Tailwind class and a CSS variable:
+  --color-primary gives us bg-primary, text-primary and var(--color-primary).
+*/
+@theme {
+  /* Remove Tailwind's own colors, so only our tokens can be used */
+  --color-*: initial;
+
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
+
+  /* light-dark(value in light theme, value in dark theme) */
+  --color-canvas: light-dark(#f4f3f7, #17141c);
+  --color-surface: light-dark(#ffffff, #211d28);
+  --color-ink: light-dark(#241b2f, #efecf4);
+  --color-muted: light-dark(#645c70, #aaa2b8);
+  --color-line: light-dark(#e2dfe8, #37313f);
+  --color-line-strong: light-dark(#8a8297, #7f768d); /* edges of inputs must be easy to see */
+
+  --color-primary: light-dark(#4a2350, #d9b8e0);
+  --color-primary-hover: light-dark(#64356b, #e8d0ed);
+  --color-primary-soft: light-dark(#eee6f0, #362b3b);
+  --color-on-primary: light-dark(#ffffff, #241b2f);
+
+  --color-signal: light-dark(#c2255c, #ff9dbc); /* only for unread and live */
+  --color-danger: light-dark(#b3261e, #f2a39b);
+  --color-danger-hover: light-dark(#8f1d17, #f7c1bb);
+  --color-on-danger: light-dark(#ffffff, #241b2f);
+  --color-success: light-dark(#2f6f4a, #86cda3);
+
+  --color-backdrop: light-dark(rgb(36 27 47 / 0.45), rgb(0 0 0 / 0.65)); /* behind open dialogs */
+
+  --radius-control: 8px;
+  --radius-panel: 14px;
+
+  --shadow-float: 0 10px 30px light-dark(rgb(36 27 47 / 0.14), rgb(0 0 0 / 0.5));
+}
+
+/*
+  Community colors. data-hue="moss" on an element sets the two variables, and
+  everything inside it can use bg-hue, text-on-hue, border-hue and bg-hue-soft.
+  "inline" is needed because the value depends on where the class is used.
+*/
+@theme inline {
+  --color-hue: var(--hue);
+  --color-on-hue: var(--on-hue);
+  --color-hue-soft: color-mix(in oklab, var(--hue) 14%, var(--color-surface));
+}
+[data-hue] {
+  --on-hue: #ffffff;
+}
+[data-hue="moss"] {
+  --hue: #4a6b2f;
+}
+[data-hue="lake"] {
+  --hue: #1f6a8c;
+}
+[data-hue="brick"] {
+  --hue: #a63d2f;
+}
+[data-hue="marigold"] {
+  --hue: #f2b134;
+  --on-hue: #241b2f;
+}
+[data-hue="plum"] {
+  --hue: #7b3f8c;
+}
+[data-hue="pine"] {
+  --hue: #1a6b5a;
+}
+[data-hue="rose"] {
+  --hue: #b8336a;
+}
+[data-hue="slate"] {
+  --hue: #4a5878;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* One clearly visible focus style for keyboard users */
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a,
+  button {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
